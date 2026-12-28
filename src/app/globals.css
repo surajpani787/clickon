@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-mode="events"] {
+  --bg-canvas: #1c1b19;
+  --bg-surface: #262420;
+  --bg-elevated: #302d28;
+  --border-hairline: #3a3630;
+  --text-primary: #f5f2eb;
+  --text-secondary: #a8a295;
+  --accent: #d4a04a;
+  --accent-hover: #e2b25e;
+  --accent-soft: rgba(212, 160, 74, 0.14);
+  --rec-dot: #ef4444;
+  --glass-bg: rgba(28, 27, 25, 0.78);
+}
+
+[data-mode="cinema"] {
+  --bg-canvas: #0b0b0d;
+  --bg-surface: #141417;
+  --bg-elevated: #1c1c21;
+  --border-hairline: #25252b;
+  --text-primary: #f4f4f6;
+  --text-secondary: #8e8e98;
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --rec-dot: #ef4444;
+  --glass-bg: rgba(11, 11, 13, 0.8);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-hairline: var(--border-hairline);
+  --color-ink-primary: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-rec: var(--rec-dot);
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border-hairline);
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background-color 280ms ease, color 220ms ease;
+}
+
+/* Tactile 35mm film-grain overlay */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("/textures/film-grain.svg");
+  background-repeat: repeat;
+  background-size: 240px 240px;
+}
+
+/* Precision optical glass */
+.optical-glass {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Monospace telemetry */
+.telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+/* Custom subtle darkroom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
 }
