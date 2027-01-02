@@ -116,9 +116,35 @@ export const CREATORS: Creator[] = [
           },
         },
         {
+          id: "b2b",
+          type: "three-column",
+          title: "Ceremony Details & Candid Moments",
+          caption: "Shot with natural ambient light across the palace gardens.",
+          galleryImages: [
+            {
+              id: "d1",
+              url: "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?auto=format&fit=crop&w=800&q=80",
+              caption: "Morning floral mandap details",
+              exif: { camera: "Sony A7R V", lens: "35mm f/1.4 GM", aperture: "f/1.8", shutter: "1/500s", iso: 160 },
+            },
+            {
+              id: "d2",
+              url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80",
+              caption: "Couple walk before sunset",
+              exif: { camera: "Sony A7R V", lens: "85mm f/1.4 GM", aperture: "f/1.4", shutter: "1/640s", iso: 125 },
+            },
+            {
+              id: "d3",
+              url: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=80",
+              caption: "Evening reception table candles",
+              exif: { camera: "Hasselblad X2D", lens: "55mm f/2.5V", aperture: "f/2.5", shutter: "1/160s", iso: 400 },
+            },
+          ],
+        },
+        {
           id: "b3",
           type: "cinema-reel",
-          title: "Super-8 & FX6 Wedding Film",
+          title: "Wedding Highlight Reel · 4K",
           caption: "4K highlight film with warm filmic color grading.",
           videoPosterUrl:
             "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1600&q=80",

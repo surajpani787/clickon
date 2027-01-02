@@ -255,7 +255,7 @@ function AuthPageContent() {
               />
             </div>
             {errors.email && (
-              <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
+              <p className="mt-1 text-xs text-ink-primary">{errors.email.message}</p>
             )}
           </div>
 
@@ -273,7 +273,7 @@ function AuthPageContent() {
               />
             </div>
             {errors.password && (
-              <p className="mt-1 text-xs text-red-600">
+              <p className="mt-1 text-xs text-ink-primary">
                 {errors.password.message}
               </p>
             )}

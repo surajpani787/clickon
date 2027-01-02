@@ -144,7 +144,7 @@ export function PortfolioBlockEditor({
                 type="button"
                 onClick={() => removeBlock(block.id)}
                 aria-label="Delete block"
-                className="rounded-lg border border-warm-border bg-canvas p-1.5 text-ink-secondary hover:text-red-600 cursor-pointer"
+                className="rounded-lg border border-warm-border bg-canvas p-1.5 text-ink-secondary hover:text-ink-primary cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

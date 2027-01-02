@@ -111,20 +111,20 @@ export default function EventDashboardPage() {
       </div>
 
       {/* Compare Matrix */}
-      <section className="space-y-4">
+      <section id="shortlist" className="space-y-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-accent">
-            Shortlist Comparison
+            Saved Photographers
           </span>
           <h2 className="font-display text-xl font-bold text-ink-primary">
-            Side-by-Side Compare Matrix
+            Compare Your Saved Studios
           </h2>
         </div>
         <CompareMatrix creators={shortlistedCreators} />
       </section>
 
       {/* Unlocked Contacts */}
-      <section className="space-y-4">
+      <section id="unlocked" className="space-y-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-trust">
             0% Commission · Direct Access

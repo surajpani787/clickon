@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #faf8f5;
+  --bg-canvas: #f7f7f5;
   --bg-surface: #ffffff;
-  --bg-stone: #f0ede6;
-  --border-warm: #e8e5df;
-  --text-primary: #1a1917;
-  --text-secondary: #5e5a52;
-  --accent: #b87d2b;
-  --accent-hover: #9f6a20;
-  --accent-soft: rgba(184, 125, 43, 0.1);
-  --trust-green: #1f6b4a;
-  --trust-green-soft: rgba(31, 107, 74, 0.1);
+  --bg-stone: #efefed;
+  --border-warm: #e4e4e0;
+  --text-primary: #141414;
+  --text-secondary: #5c5c62;
+  --text-muted: #7c7c84;
+  --accent: #141414;
+  --accent-hover: #2a2a2e;
+  --accent-soft: #efefed;
+  --trust-green: #1e4d3b;
+  --trust-green-soft: #e9f2ee;
 }
 
 @theme inline {
@@ -21,13 +22,16 @@
   --color-warm-border: var(--border-warm);
   --color-ink-primary: var(--text-primary);
   --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-trust: var(--trust-green);
   --color-trust-soft: var(--trust-green-soft);
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 * {
@@ -39,6 +43,7 @@ html {
   color: var(--text-primary);
   overflow-x: hidden;
   scroll-behavior: smooth;
+  caret-color: transparent;
 }
 
 body {
@@ -46,17 +51,30 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.65;
   overflow-x: hidden;
+  caret-color: transparent;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  caret-color: var(--text-primary);
 }
 
 .card-elevated {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-warm);
-  box-shadow: 0 4px 20px rgba(20, 20, 19, 0.05);
+  box-shadow: 0 2px 12px rgba(20, 20, 20, 0.04);
 }
 
-/* Warm subtle scrollbar */
+.mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monochrome gallery subtle scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -65,9 +83,9 @@ body {
   background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: #d5d0c5;
+  background: #d0d0ca;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b8b1a3;
+  background: #a8a8a0;
 }

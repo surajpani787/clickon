@@ -52,7 +52,7 @@ export function CompareMatrix({ creators }: CompareMatrixProps) {
                     type="button"
                     onClick={() => toggleShortlist(c.id)}
                     aria-label={`Remove ${c.name}`}
-                    className="text-ink-secondary hover:text-red-600 cursor-pointer"
+                    className="text-ink-secondary hover:text-ink-primary cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

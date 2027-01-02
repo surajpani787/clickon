@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Camera } from "lucide-react";
 
@@ -6,24 +8,24 @@ export function Footer() {
     <footer className="border-t border-warm-border bg-stone">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Column 1: Brand */}
           <div>
             <Link
               href="/"
               className="inline-flex items-center gap-2 font-display text-lg font-bold text-ink-primary"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-surface">
+              <span className="relative flex h-7 w-7 items-center justify-center rounded-lg border border-warm-border bg-surface text-ink-primary">
                 <Camera className="h-4 w-4" />
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-accent" />
               </span>
               <span>ShutterWork</span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-              The bright, direct marketplace connecting clients and brands with
-              verified photographers and filmmakers—with 0% booking commission.
+              The museum-grade marketplace connecting clients and brands directly
+              with verified photographers and filmmakers—with 0% booking
+              commission.
             </p>
           </div>
 
-          {/* Column 2: Find Talent */}
           <div>
             <h3 className="font-display text-sm font-bold text-ink-primary">
               Find Talent
@@ -47,7 +49,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: For Creators */}
           <div>
             <h3 className="font-display text-sm font-bold text-ink-primary">
               For Creators
@@ -80,7 +81,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 4: Support */}
           <div>
             <h3 className="font-display text-sm font-bold text-ink-primary">
               Support &amp; Trust
@@ -110,7 +110,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-warm-border pt-6 sm:flex-row sm:items-center text-xs text-ink-secondary">
           <p>© 2027 ShutterWork. Direct WhatsApp &amp; Phone Access · 0% Commission.</p>
-          <p>Warm Editorial Gallery · Real Camera Verified</p>
+          <p>Archival Museum Light · Real Camera Verified</p>
         </div>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   AtSign,
   Check,
@@ -30,6 +31,8 @@ export function ContactGateCard({
   compact = false,
   onOpenReview,
 }: ContactGateCardProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const unlockedCreatorIds = useClickonStore((s) => s.unlockedCreatorIds);
   const shortlistedIds = useClickonStore((s) => s.shortlistedIds);
   const creditsRemaining = useClickonStore((s) => s.creditsRemaining);
@@ -237,7 +240,15 @@ export function ContactGateCard({
         ) : (
           <button
             type="button"
-            onClick={() => unlockCreatorContact(creator.id)}
+            onClick={() => {
+              if (!user) {
+                router.push(
+                  `/auth?redirect=${encodeURIComponent(pathname || "/events")}`
+                );
+                return;
+              }
+              unlockCreatorContact(creator.id);
+            }}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-xs font-semibold text-surface shadow-sm transition-colors hover:bg-accent-hover cursor-pointer"
           >
             <Lock className="h-4 w-4" />

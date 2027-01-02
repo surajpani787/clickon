@@ -19,7 +19,7 @@ export function ExifBadge({ exif, className }: ExifBadgeProps) {
   return (
     <div
       className={cn(
-        "inline-flex flex-wrap items-center gap-1.5 rounded-full border border-warm-border bg-surface/95 px-3 py-1 text-xs font-medium text-ink-secondary shadow-xs backdrop-blur-xs",
+        "mono-num inline-flex flex-wrap items-center gap-1.5 rounded-full border border-warm-border bg-surface/95 px-3 py-1 text-[12px] font-medium text-ink-secondary shadow-xs backdrop-blur-xs",
         className
       )}
     >

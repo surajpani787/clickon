@@ -97,7 +97,7 @@ export function CastingBoardCard({ board }: CastingBoardCardProps) {
                 type="button"
                 onClick={() => removeFromCastingBoard(board.id, m.id)}
                 aria-label={`Remove ${m.name} from board`}
-                className="text-ink-secondary hover:text-red-600 cursor-pointer shrink-0"
+                className="text-ink-secondary hover:text-ink-primary cursor-pointer shrink-0"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

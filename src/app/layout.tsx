@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import {
+  Instrument_Serif,
+  Plus_Jakarta_Sans,
+  Inter,
+  JetBrains_Mono,
+} from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { SubscriptionGateModal } from "@/components/viewfinder/SubscriptionGateModal";
+import { LayoutShell } from "@/components/layout/LayoutShell";
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+});
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["500", "600", "700"],
 });
 
 const inter = Inter({
@@ -16,8 +25,15 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
+
 export const metadata: Metadata = {
-  title: "ShutterWork — Find & Hire Verified Photographers Directly (0% Commission)",
+  title:
+    "ShutterWork — Find & Hire Verified Photographers Directly (0% Commission)",
   description:
     "Browse verified wedding, event, fashion, and film portfolios—and unlock direct WhatsApp & phone contacts instantly with zero commission.",
 };
@@ -27,13 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${jakarta.variable} ${inter.variable} h-full antialiased`}
+      className={`${instrumentSerif.variable} ${jakarta.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-canvas text-ink-primary">
-        <Navbar />
-        <main className="flex-1 pt-16">{children}</main>
-        <Footer />
-        <SubscriptionGateModal />
+      <body className="h-full bg-canvas text-ink-primary">
+        <LayoutShell>{children}</LayoutShell>
       </body>
     </html>
   );

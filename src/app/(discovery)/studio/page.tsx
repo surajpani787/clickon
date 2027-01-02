@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -60,6 +60,14 @@ function StudioDirectoryContent() {
       : "All Categories",
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const user = useClickonStore((s) => s.user);
+  const isLoggedIn = mounted && Boolean(user);
 
   const castingBoards = useClickonStore((s) => s.castingBoards);
   const addToCastingBoard = useClickonStore((s) => s.addToCastingBoard);
@@ -303,15 +311,17 @@ function StudioDirectoryContent() {
   );
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col lg:flex-row">
-      <FilterSidebar
-        title="Cinema & Rig Filters"
-        onReset={() => setFilters(DEFAULT_STUDIO_FILTERS)}
-      >
-        {filterControls}
-      </FilterSidebar>
+    <div className="flex w-full flex-col lg:flex-row lg:h-[calc(100vh-4rem)] lg:overflow-hidden">
+      {isLoggedIn && (
+        <FilterSidebar
+          title="Cinema & Rig Filters"
+          onReset={() => setFilters(DEFAULT_STUDIO_FILTERS)}
+        >
+          {filterControls}
+        </FilterSidebar>
+      )}
 
-      <div className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="flex-1 min-w-0 lg:h-full lg:overflow-y-auto px-4 py-6 sm:px-6 lg:px-10">
         <div className="border-b border-warm-border pb-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -357,18 +367,20 @@ function StudioDirectoryContent() {
               <option value="newest">Sort: Newest</option>
             </select>
 
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-accent bg-accent-soft px-3.5 py-2.5 text-xs font-semibold text-accent lg:hidden cursor-pointer"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filters</span>
-            </button>
+            {isLoggedIn && (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-accent bg-accent-soft px-3.5 py-2.5 text-xs font-semibold text-accent lg:hidden cursor-pointer"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Filters</span>
+              </button>
+            )}
           </div>
         </div>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((creator) => {
             const cover =
               creator.cinemaPortfolio?.coverUrl || creator.avatarUrl;
@@ -498,14 +510,16 @@ function StudioDirectoryContent() {
         </div>
       </div>
 
-      <FilterDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        title="Cinema & Rig Filters"
-        onReset={() => setFilters(DEFAULT_STUDIO_FILTERS)}
-      >
-        {filterControls}
-      </FilterDrawer>
+      {isLoggedIn && (
+        <FilterDrawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          title="Cinema & Rig Filters"
+          onReset={() => setFilters(DEFAULT_STUDIO_FILTERS)}
+        >
+          {filterControls}
+        </FilterDrawer>
+      )}
     </div>
   );
 }

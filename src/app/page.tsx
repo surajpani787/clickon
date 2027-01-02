@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { CREATORS } from "@/lib/data/creators";
 import { SUBSCRIPTION_PLANS } from "@/lib/data/plans";
 import { EVENT_CITIES, OCCASIONS, CINEMA_CATEGORIES } from "@/lib/data/filters";
 import { useClickonStore } from "@/store/useClickonStore";
@@ -90,6 +91,44 @@ export default function LandingPage() {
   const [searchCity, setSearchCity] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const currency = useClickonStore((s) => s.currency);
+  const detectedCity = useClickonStore((s) => s.detectedCity);
+  const user = useClickonStore((s) => s.user);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (mounted && user) {
+      const target =
+        user.role === "creator"
+          ? "/dashboard/creator"
+          : user.role === "industry_client"
+          ? "/dashboard/industry"
+          : "/dashboard/event";
+      router.replace(target);
+    }
+  }, [mounted, user, router]);
+
+  if (mounted && user) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center text-sm text-ink-secondary">
+        Redirecting to your dashboard...
+      </div>
+    );
+  }
+
+  const cityShort = detectedCity.split(",")[0].trim();
+
+  const localCreators = [
+    ...CREATORS.filter(
+      (c) => c.baseCity.toLowerCase() === cityShort.toLowerCase()
+    ),
+    ...CREATORS.filter(
+      (c) => c.baseCity.toLowerCase() !== cityShort.toLowerCase()
+    ),
+  ].slice(0, 3);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,15 +145,15 @@ export default function LandingPage() {
     <div className="flex flex-col">
       {/* 1. HERO SECTION */}
       <section className="border-b border-warm-border bg-canvas">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12 lg:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-8 pb-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-12 lg:px-8 lg:pt-12 lg:pb-20">
           {/* Left Column */}
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-trust/25 bg-trust-soft px-3.5 py-1.5 text-xs font-semibold text-trust">
-              <ShieldCheck className="h-3.5 w-3.5" />
+          <div className="lg:pt-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-warm-border bg-stone px-3.5 py-1.5 text-xs font-semibold text-ink-primary">
+              <ShieldCheck className="h-3.5 w-3.5 text-trust" />
               <span>Direct Contact · 0% Commission · Verified Real Work</span>
             </div>
 
-            <h1 className="mt-5 font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-ink-primary sm:text-5xl">
+            <h1 className="mt-5 font-serif text-4xl font-normal leading-[1.08] tracking-tight text-ink-primary sm:text-5xl lg:text-6xl">
               Find &amp; Hire Verified Photographers — Directly, With Zero
               Commission.
             </h1>
@@ -165,7 +204,7 @@ export default function LandingPage() {
                   onChange={(e) => setSearchCity(e.target.value)}
                   className="w-full bg-transparent py-3 text-sm text-ink-primary focus:outline-none"
                 >
-                  <option value="">Any City</option>
+                  <option value="">📍 {detectedCity}</option>
                   {EVENT_CITIES.slice(1).map((city) => (
                     <option key={city} value={city}>
                       {city}
@@ -257,8 +296,97 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 2. WHAT PROBLEM DOES SHUTTERWORK SOLVE? */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {/* 2. CURATED LOCAL SHOWCASE (AUTO-DETECTED CITY — NO SIDEBAR FILTER) */}
+      <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-accent">
+              Curated Near You
+            </span>
+            <h2 className="mt-1 font-display text-2xl font-bold text-ink-primary sm:text-3xl">
+              Top Verified Creators Near {cityShort}
+            </h2>
+          </div>
+          <Link
+            href="/events"
+            className="text-sm font-semibold text-accent hover:underline"
+          >
+            Explore All Creators →
+          </Link>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          {localCreators.map((creator) => {
+            const isCinema = creator.tracks[0] === "cinema";
+            const cover = isCinema
+              ? creator.cinemaPortfolio?.coverUrl || creator.avatarUrl
+              : creator.eventsPortfolio?.coverUrl || creator.avatarUrl;
+            return (
+              <Link
+                key={creator.id}
+                href={`/creator/${creator.slug}?track=${creator.tracks[0]}`}
+                className="card-elevated group overflow-hidden rounded-2xl transition-all hover:border-accent"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-stone">
+                  <img
+                    src={cover}
+                    alt={creator.studioName || creator.name}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-trust shadow-xs">
+                    <BadgeCheck className="h-3.5 w-3.5" />
+                    <span>Verified</span>
+                  </span>
+                </div>
+                <div className="p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-display text-base font-bold text-ink-primary group-hover:text-accent transition-colors">
+                      {creator.studioName || creator.name}
+                    </h3>
+                    <span className="rounded-full bg-stone px-2.5 py-0.5 text-[11px] font-medium text-ink-primary">
+                      {creator.turnaroundSpeed}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-ink-secondary">
+                    {creator.baseCity} ·{" "}
+                    {isCinema
+                      ? creator.cinemaCategories[0] || "Cinema & Editorial"
+                      : creator.eventStyles.slice(0, 2).join(", ")}
+                  </p>
+                  <div className="mt-4 flex items-center justify-between border-t border-warm-border pt-3 text-xs">
+                    <span className="font-semibold text-ink-primary">
+                      From{" "}
+                      <span className="mono-num text-[13px] font-semibold text-accent">
+                        {formatPrice(
+                          creator.startingPriceINR,
+                          creator.startingPriceUSD,
+                          currency
+                        )}
+                      </span>
+                    </span>
+                    <span className="font-bold text-accent">
+                      View Portfolio →
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 text-center">
+          <Link
+            href="/events"
+            className="inline-flex items-center gap-2 rounded-xl border border-warm-border bg-surface px-6 py-3 text-sm font-semibold text-ink-primary hover:border-accent hover:text-accent transition-colors"
+          >
+            <span>Explore All Creators</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* 3. WHAT PROBLEM DOES SHUTTERWORK SOLVE? */}
+      <section className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto">
           <span className="text-xs font-bold uppercase tracking-wider text-accent">
             Built for Clarity &amp; Fairness
@@ -348,7 +476,7 @@ export default function LandingPage() {
                   className="card-elevated group flex flex-col justify-between rounded-2xl p-6 transition-all hover:border-accent"
                 >
                   <div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-trust-soft text-trust">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone text-ink-primary">
                       <Icon className="h-5 w-5" />
                     </div>
                     <h3 className="mt-4 font-display text-lg font-bold text-ink-primary">
@@ -374,43 +502,59 @@ export default function LandingPage() {
         id="how-it-works"
         className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
       >
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="text-xs font-bold uppercase tracking-wider text-accent">
-            Simple &amp; Transparent
-          </span>
-          <h2 className="mt-2 font-display text-2xl font-bold text-ink-primary sm:text-3xl">
-            How It Works
-          </h2>
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span className="inline-block rounded-full bg-stone px-3 py-1 text-xs font-semibold text-ink-primary">
+              Simple &amp; Transparent
+            </span>
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+              How ShutterWork Works
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-ink-secondary">
+            Three straightforward steps from discovering verified portfolios to
+            booking directly with zero middleman fees.
+          </p>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid overflow-hidden rounded-2xl border border-warm-border bg-surface divide-y divide-warm-border md:grid-cols-3 md:divide-x md:divide-y-0">
           {[
             {
-              step: "1",
-              title: "Search & Compare Freely",
-              desc: "Browse full portfolios, turnaround speeds, verified reviews, and starting rates at zero cost.",
+              step: "01",
+              tag: "Free to Browse",
+              title: "Browse & Compare Freely",
+              desc: "Explore full portfolios, turnaround speeds, verified client reviews, and starting rates at zero cost.",
             },
             {
-              step: "2",
-              title: "Unlock Direct Contact (Event Pass from ₹499)",
-              desc: "Pick an Event Pass or Studio plan to reveal direct WhatsApp, phone, and email details.",
+              step: "02",
+              tag: "From ₹499",
+              title: "Unlock Direct Contact",
+              desc: "Activate an Event Pass or Studio plan to reveal direct WhatsApp, phone, and email details.",
             },
             {
-              step: "3",
-              title: "Chat on WhatsApp & Book Directly",
-              desc: "Send a pre-filled brief in one tap and book directly with 0% ShutterWork commission.",
+              step: "03",
+              tag: "0% Commission",
+              title: "Chat & Book Directly",
+              desc: "Send a pre-filled brief in one tap and negotiate directly—every rupee goes to the creator.",
             },
           ].map((item) => (
-            <div key={item.step} className="card-elevated rounded-2xl p-6">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-sm font-bold text-surface">
-                {item.step}
+            <div key={item.step} className="flex flex-col justify-between p-7">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="mono-num text-xs font-semibold text-ink-muted">
+                    STEP {item.step}
+                  </span>
+                  <span className="rounded-full bg-stone px-2.5 py-0.5 text-[11px] font-semibold text-ink-primary">
+                    {item.tag}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-lg font-bold text-ink-primary">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                  {item.desc}
+                </p>
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ink-primary">
-                {item.step}. {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                {item.desc}
-              </p>
             </div>
           ))}
         </div>
@@ -502,7 +646,7 @@ export default function LandingPage() {
                   {plan.name}
                 </h3>
                 <div className="mt-3 flex items-baseline gap-1">
-                  <span className="font-display text-3xl font-extrabold text-ink-primary">
+                  <span className="mono-num font-display text-3xl font-bold text-ink-primary">
                     {formatPrice(
                       plan.priceINR.monthly,
                       plan.priceUSD.monthly,
@@ -528,7 +672,7 @@ export default function LandingPage() {
               </div>
 
               <Link
-                href="/pricing"
+                href={user ? "/pricing" : "/auth?mode=signup&redirect=/pricing"}
                 className={cn(
                   "mt-6 block w-full rounded-xl py-3 text-center text-sm font-semibold transition-colors",
                   plan.highlighted

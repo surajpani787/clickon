@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -66,7 +66,14 @@ function EventsDirectoryContent() {
       : "All Occasions",
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const user = useClickonStore((s) => s.user);
+  const isLoggedIn = mounted && Boolean(user);
   const currency = useClickonStore((s) => s.currency);
   const shortlistedIds = useClickonStore((s) => s.shortlistedIds);
   const toggleShortlist = useClickonStore((s) => s.toggleShortlist);
@@ -394,15 +401,17 @@ function EventsDirectoryContent() {
   );
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col lg:flex-row">
-      <FilterSidebar
-        title="Event Filters"
-        onReset={() => setFilters(DEFAULT_FILTERS)}
-      >
-        {filterControls}
-      </FilterSidebar>
+    <div className="flex w-full flex-col lg:flex-row lg:h-[calc(100vh-4rem)] lg:overflow-hidden">
+      {isLoggedIn && (
+        <FilterSidebar
+          title="Event Filters"
+          onReset={() => setFilters(DEFAULT_FILTERS)}
+        >
+          {filterControls}
+        </FilterSidebar>
+      )}
 
-      <div className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="flex-1 min-w-0 lg:h-full lg:overflow-y-auto px-4 py-6 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="border-b border-warm-border pb-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -451,14 +460,16 @@ function EventsDirectoryContent() {
               <option value="price_asc">Sort: Starting Price</option>
             </select>
 
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-accent bg-accent-soft px-3.5 py-2.5 text-xs font-semibold text-accent lg:hidden cursor-pointer"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filters</span>
-            </button>
+            {isLoggedIn && (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-accent bg-accent-soft px-3.5 py-2.5 text-xs font-semibold text-accent lg:hidden cursor-pointer"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Filters</span>
+              </button>
+            )}
           </div>
 
           {/* High-Trust Quick Pills */}
@@ -556,7 +567,7 @@ function EventsDirectoryContent() {
             </button>
           </div>
         ) : (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((creator) => {
               const isSaved = shortlistedIds.includes(creator.id);
               const cover =
@@ -568,46 +579,45 @@ function EventsDirectoryContent() {
                 >
                   <Link
                     href={`/creator/${creator.slug}?track=events`}
-                    className="relative aspect-[4/3] overflow-hidden bg-stone"
+                    className="relative aspect-[16/10] overflow-hidden bg-stone"
                   >
                     <img
                       src={cover}
                       alt={creator.studioName || creator.name}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                    <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
                       {creator.verifiedRealCamera && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-trust shadow-xs">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-surface/95 px-2 py-0.5 text-[10px] font-semibold text-trust shadow-xs">
                           <ShieldCheck className="h-3 w-3" />
-                          <span>Verified Real Camera</span>
+                          <span>Real Camera</span>
                         </span>
                       )}
                       {creator.availableThisWeek && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-surface shadow-xs">
-                          <Zap className="h-3 w-3" />
-                          <span>Available This Week</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-surface shadow-xs">
+                          <Zap className="h-2.5 w-2.5" />
+                          <span>This Week</span>
                         </span>
                       )}
                     </div>
                   </Link>
 
-                  <div className="flex flex-1 flex-col justify-between p-4">
+                  <div className="flex flex-1 flex-col justify-between p-3.5">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <h2 className="font-display text-base font-bold text-ink-primary">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1">
+                            <h2 className="truncate font-display text-sm font-bold text-ink-primary">
                               {creator.studioName || creator.name}
                             </h2>
                             {creator.verifiedPro && (
-                              <BadgeCheck className="h-4 w-4 text-trust shrink-0" />
+                              <BadgeCheck className="h-3.5 w-3.5 text-trust shrink-0" />
                             )}
                           </div>
-                          <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-secondary">
-                            <MapPin className="h-3 w-3 text-accent" />
-                            <span>
-                              {creator.baseCity} · {creator.experienceYears} yrs
-                              exp
+                          <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-secondary">
+                            <MapPin className="h-3 w-3 text-accent shrink-0" />
+                            <span className="truncate">
+                              {creator.baseCity} · {creator.experienceYears}y exp
                             </span>
                           </p>
                         </div>
@@ -617,7 +627,7 @@ function EventsDirectoryContent() {
                           onClick={() => toggleShortlist(creator.id)}
                           aria-label="Shortlist creator"
                           className={cn(
-                            "rounded-lg border p-1.5 transition-colors cursor-pointer",
+                            "rounded-lg border p-1.5 transition-colors cursor-pointer shrink-0",
                             isSaved
                               ? "border-accent bg-accent-soft text-accent"
                               : "border-warm-border text-ink-secondary hover:text-ink-primary"
@@ -625,7 +635,7 @@ function EventsDirectoryContent() {
                         >
                           <Heart
                             className={cn(
-                              "h-4 w-4",
+                              "h-3.5 w-3.5",
                               isSaved && "fill-current"
                             )}
                           />
@@ -633,37 +643,34 @@ function EventsDirectoryContent() {
                       </div>
 
                       {/* Star Rating + Turnaround */}
-                      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-trust-soft px-2.5 py-0.5 font-semibold text-trust">
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-trust-soft px-2 py-0.5 font-semibold text-trust">
                           <Star className="h-3 w-3 fill-current" />
                           <span>
-                            {creator.rating} ({creator.reviewCount}) · Verified
-                            Client Review
+                            {creator.rating} ({creator.reviewCount})
                           </span>
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-stone px-2.5 py-0.5 font-medium text-ink-primary">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-stone px-2 py-0.5 font-medium text-ink-primary">
                           <Clock className="h-3 w-3 text-accent" />
                           <span>{creator.turnaroundSpeed}</span>
                         </span>
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-warm-border pt-3">
-                      <span className="text-xs font-semibold text-ink-primary">
+                    <div className="mt-3 flex items-center justify-between border-t border-warm-border pt-2.5">
+                      <span className="mono-num text-xs font-semibold text-ink-primary">
                         From{" "}
-                        <span className="text-accent">
-                          {formatPrice(
-                            creator.startingPriceINR,
-                            creator.startingPriceUSD,
-                            currency
-                          )}
-                        </span>
+                        {formatPrice(
+                          creator.startingPriceINR,
+                          creator.startingPriceUSD,
+                          currency
+                        )}
                       </span>
                       <Link
                         href={`/creator/${creator.slug}?track=events`}
-                        className="text-xs font-bold text-accent hover:underline"
+                        className="text-xs font-bold text-ink-primary hover:underline"
                       >
-                        View Portfolio →
+                        View →
                       </Link>
                     </div>
                   </div>
@@ -674,14 +681,16 @@ function EventsDirectoryContent() {
         )}
       </div>
 
-      <FilterDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        title="Event Filters"
-        onReset={() => setFilters(DEFAULT_FILTERS)}
-      >
-        {filterControls}
-      </FilterDrawer>
+      {isLoggedIn && (
+        <FilterDrawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          title="Event Filters"
+          onReset={() => setFilters(DEFAULT_FILTERS)}
+        >
+          {filterControls}
+        </FilterDrawer>
+      )}
     </div>
   );
 }

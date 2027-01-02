@@ -1,22 +1,61 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Expand } from "lucide-react";
 import { ExifBadge } from "@/components/viewfinder/ExifBadge";
 import { ReelPlayer } from "@/components/portfolio/ReelPlayer";
-import { LightboxModal } from "@/components/portfolio/LightboxModal";
-import type { ExifData, StoryBlock } from "@/types";
+import {
+  LightboxModal,
+  type LightboxSlide,
+} from "@/components/portfolio/LightboxModal";
+import type { StoryBlock } from "@/types";
 
 interface StoryBlockViewerProps {
   blocks: StoryBlock[];
 }
 
 export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
-  const [lightboxData, setLightboxData] = useState<{
-    url: string;
-    title?: string;
-    exif?: ExifData;
-  } | null>(null);
+  const [activeSlideIndex, setActiveSlideIndex] = useState<number | null>(null);
+
+  // Build ordered list of all clickable images for Prev/Next lightbox navigation
+  const { slides, urlToIndex } = useMemo(() => {
+    const list: LightboxSlide[] = [];
+    const map = new Map<string, number>();
+
+    blocks.forEach((b) => {
+      if (b.type === "full-hero" && b.imageUrl) {
+        map.set(`${b.id}-0`, list.length);
+        list.push({
+          url: b.imageUrl,
+          title: b.title,
+          caption: b.caption,
+          exif: b.exif,
+        });
+      } else if (b.type === "two-column") {
+        [b.imageUrl, b.secondaryImageUrl].filter(Boolean).forEach((url, i) => {
+          map.set(`${b.id}-${i}`, list.length);
+          list.push({
+            url: url!,
+            title: b.title,
+            caption: b.caption,
+            exif: b.exif,
+          });
+        });
+      } else if (b.type === "three-column" && b.galleryImages) {
+        b.galleryImages.forEach((img, i) => {
+          map.set(`${b.id}-${i}`, list.length);
+          list.push({
+            url: img.url,
+            title: b.title,
+            caption: img.caption || b.caption,
+            exif: img.exif || b.exif,
+          });
+        });
+      }
+    });
+
+    return { slides: list, urlToIndex: map };
+  }, [blocks]);
 
   return (
     <>
@@ -28,9 +67,9 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
                 key={block.id}
                 title={block.title}
                 caption={block.caption}
+                videoUrl={block.videoUrl}
                 posterUrl={block.videoPosterUrl}
                 duration={block.videoDuration}
-                chapters={block.chapters}
                 exif={block.exif}
               />
             );
@@ -58,6 +97,38 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
             );
           }
 
+          if (block.type === "three-column" && block.galleryImages) {
+            return (
+              <div key={block.id} className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {block.galleryImages.map((img, idx) => (
+                    <div
+                      key={img.id}
+                      onClick={() =>
+                        setActiveSlideIndex(
+                          urlToIndex.get(`${block.id}-${idx}`) ?? 0
+                        )
+                      }
+                      className="group relative aspect-[4/5] cursor-zoom-in overflow-hidden rounded-2xl border border-warm-border bg-stone shadow-sm"
+                    >
+                      <img
+                        src={img.url}
+                        alt={img.caption || block.title || "Detail shot"}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute top-3 right-3 rounded-lg border border-warm-border bg-surface/90 p-1.5 text-ink-primary opacity-0 transition-opacity group-hover:opacity-100">
+                        <Expand className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {block.caption && (
+                  <p className="text-xs text-ink-secondary">{block.caption}</p>
+                )}
+              </div>
+            );
+          }
+
           if (block.type === "two-column" && block.imageUrl) {
             return (
               <div key={block.id} className="space-y-3">
@@ -68,11 +139,9 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
                       <div
                         key={idx}
                         onClick={() =>
-                          setLightboxData({
-                            url: url!,
-                            title: block.title,
-                            exif: block.exif,
-                          })
+                          setActiveSlideIndex(
+                            urlToIndex.get(`${block.id}-${idx}`) ?? 0
+                          )
                         }
                         className="group relative aspect-[4/5] cursor-zoom-in overflow-hidden rounded-2xl border border-warm-border bg-stone shadow-sm"
                       >
@@ -102,11 +171,7 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
             <div key={block.id} className="space-y-3">
               <div
                 onClick={() =>
-                  setLightboxData({
-                    url: block.imageUrl!,
-                    title: block.title,
-                    exif: block.exif,
-                  })
+                  setActiveSlideIndex(urlToIndex.get(`${block.id}-0`) ?? 0)
                 }
                 className="group relative aspect-[16/10] cursor-zoom-in overflow-hidden rounded-2xl border border-warm-border bg-stone shadow-sm"
               >
@@ -142,10 +207,10 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
       </div>
 
       <LightboxModal
-        imageUrl={lightboxData?.url || null}
-        title={lightboxData?.title}
-        exif={lightboxData?.exif}
-        onClose={() => setLightboxData(null)}
+        slides={slides}
+        activeIndex={activeSlideIndex}
+        onChangeIndex={(idx) => setActiveSlideIndex(idx)}
+        onClose={() => setActiveSlideIndex(null)}
       />
     </>
   );

@@ -20,8 +20,17 @@ export interface ExifData {
 export type StoryBlockType =
   | "full-hero"
   | "two-column"
+  | "three-column"
   | "cinema-reel"
   | "caption-exif";
+
+export interface GalleryImageItem {
+  id: string;
+  url: string;
+  caption?: string;
+  gearTag?: string;
+  exif?: ExifData;
+}
 
 export interface StoryBlock {
   id: string;
@@ -30,11 +39,31 @@ export interface StoryBlock {
   caption?: string;
   imageUrl?: string;
   secondaryImageUrl?: string;
+  galleryImages?: GalleryImageItem[];
+  videoUrl?: string;
   videoPosterUrl?: string;
   videoDuration?: string;
   chapters?: { label: string; time: string }[];
   exif?: ExifData;
   aspect?: "16:9" | "2.39:1" | "4:5" | "3:2";
+}
+
+export interface StudioPortfolioItem {
+  id: string;
+  title: string;
+  track: AppMode;
+  category: string;
+  location: string;
+  shootDate: string;
+  storyNote: string;
+  gearTags: string[];
+  coverUrl: string;
+  gallery: GalleryImageItem[];
+  videoMode: "upload" | "url";
+  videoUrl: string;
+  videoTitle: string;
+  videoChapter: "Teaser" | "Highlight" | "Behind the Scenes";
+  status: "Published" | "Draft";
 }
 
 export interface PortfolioTrack {
