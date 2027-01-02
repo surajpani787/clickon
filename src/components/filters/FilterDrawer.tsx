@@ -15,7 +15,7 @@ interface FilterDrawerProps {
 export function FilterDrawer({
   open,
   onClose,
-  title = "Precision Filters",
+  title = "Filter Results",
   onReset,
   children,
 }: FilterDrawerProps) {
@@ -28,19 +28,19 @@ export function FilterDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-canvas/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-ink-primary/35 backdrop-blur-xs"
           />
           <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 320 }}
-            className="fixed bottom-0 left-0 right-0 z-10 max-h-[85vh] overflow-y-auto border-t border-hairline bg-surface p-5 pb-8"
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ type: "spring", damping: 32, stiffness: 340 }}
+            className="fixed top-0 bottom-0 left-0 z-10 flex w-[84%] max-w-sm flex-col border-r border-warm-border bg-surface shadow-2xl"
           >
-            <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
+            <div className="flex items-center justify-between border-b border-warm-border px-5 py-4">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4 text-accent" strokeWidth={1.5} />
-                <span className="font-display text-sm font-semibold text-ink-primary">
+                <SlidersHorizontal className="h-4 w-4 text-accent" />
+                <span className="font-display text-base font-bold text-ink-primary">
                   {title}
                 </span>
               </div>
@@ -49,31 +49,33 @@ export function FilterDrawer({
                   <button
                     type="button"
                     onClick={onReset}
-                    className="telemetry text-[10px] text-accent hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-accent hover:underline cursor-pointer"
                   >
-                    RESET ALL
+                    Reset
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close filters"
-                  className="border border-hairline p-1.5 text-ink-secondary cursor-pointer"
+                  className="rounded-lg border border-warm-border p-1.5 text-ink-secondary cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            {children}
+            <div className="flex-1 overflow-y-auto p-5">{children}</div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-6 w-full bg-accent py-3 text-xs font-semibold uppercase tracking-wider text-canvas cursor-pointer"
-            >
-              Apply Filters
-            </button>
+            <div className="border-t border-warm-border p-4">
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full rounded-xl bg-accent py-3 text-sm font-semibold text-surface cursor-pointer"
+              >
+                Show Matching Creators
+              </button>
+            </div>
           </motion.div>
         </div>
       )}

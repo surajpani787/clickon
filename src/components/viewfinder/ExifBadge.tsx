@@ -19,11 +19,11 @@ export function ExifBadge({ exif, className }: ExifBadgeProps) {
   return (
     <div
       className={cn(
-        "telemetry inline-flex flex-wrap items-center gap-1.5 rounded-sm border border-hairline bg-canvas/85 px-2.5 py-1 text-[11px] text-ink-secondary backdrop-blur-md",
+        "inline-flex flex-wrap items-center gap-1.5 rounded-full border border-warm-border bg-surface/95 px-3 py-1 text-xs font-medium text-ink-secondary shadow-xs backdrop-blur-xs",
         className
       )}
     >
-      <Camera className="h-3 w-3 text-accent shrink-0" strokeWidth={1.5} />
+      <Camera className="h-3.5 w-3.5 text-accent shrink-0" strokeWidth={1.75} />
       <span>{parts.join(" · ")}</span>
     </div>
   );

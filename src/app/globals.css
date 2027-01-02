@@ -1,52 +1,37 @@
 @import "tailwindcss";
 
-:root,
-[data-mode="events"] {
-  --bg-canvas: #1c1b19;
-  --bg-surface: #262420;
-  --bg-elevated: #302d28;
-  --border-hairline: #3a3630;
-  --text-primary: #f5f2eb;
-  --text-secondary: #a8a295;
-  --accent: #d4a04a;
-  --accent-hover: #e2b25e;
-  --accent-soft: rgba(212, 160, 74, 0.14);
-  --rec-dot: #ef4444;
-  --glass-bg: rgba(28, 27, 25, 0.78);
-}
-
-[data-mode="cinema"] {
-  --bg-canvas: #0b0b0d;
-  --bg-surface: #141417;
-  --bg-elevated: #1c1c21;
-  --border-hairline: #25252b;
-  --text-primary: #f4f4f6;
-  --text-secondary: #8e8e98;
-  --accent: #f59e0b;
-  --accent-hover: #fbbf24;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --rec-dot: #ef4444;
-  --glass-bg: rgba(11, 11, 13, 0.8);
+:root {
+  --bg-canvas: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-stone: #f0ede6;
+  --border-warm: #e8e5df;
+  --text-primary: #1a1917;
+  --text-secondary: #5e5a52;
+  --accent: #b87d2b;
+  --accent-hover: #9f6a20;
+  --accent-soft: rgba(184, 125, 43, 0.1);
+  --trust-green: #1f6b4a;
+  --trust-green-soft: rgba(31, 107, 74, 0.1);
 }
 
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
-  --color-elevated: var(--bg-elevated);
-  --color-hairline: var(--border-hairline);
+  --color-stone: var(--bg-stone);
+  --color-warm-border: var(--border-warm);
   --color-ink-primary: var(--text-primary);
   --color-ink-secondary: var(--text-secondary);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
-  --color-rec: var(--rec-dot);
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --color-trust: var(--trust-green);
+  --color-trust-soft: var(--trust-green-soft);
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 * {
-  border-color: var(--border-hairline);
+  border-color: var(--border-warm);
 }
 
 html {
@@ -63,47 +48,26 @@ body {
   font-size: 15px;
   line-height: 1.6;
   overflow-x: hidden;
-  transition: background-color 280ms ease, color 220ms ease;
 }
 
-/* Tactile 35mm film-grain overlay */
-.film-grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.028;
-  background-image: url("/textures/film-grain.svg");
-  background-repeat: repeat;
-  background-size: 240px 240px;
+.card-elevated {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 4px 20px rgba(20, 20, 19, 0.05);
 }
 
-/* Precision optical glass */
-.optical-glass {
-  background-color: var(--glass-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-/* Monospace telemetry */
-.telemetry {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-}
-
-/* Custom subtle darkroom scrollbar */
+/* Warm subtle scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-hairline);
-  border-radius: 3px;
+  background: #d5d0c5;
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-secondary);
+  background: #b8b1a3;
 }

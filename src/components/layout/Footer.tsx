@@ -1,130 +1,116 @@
 import Link from "next/link";
+import { Camera } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-hairline bg-surface/60 pb-20 lg:pb-10">
+    <footer className="border-t border-warm-border bg-stone">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
-          {/* Brand */}
-          <div className="lg:col-span-1">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-base font-bold tracking-[0.14em] text-ink-primary">
-                CLICKON
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Column 1: Brand */}
+          <div>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 font-display text-lg font-bold text-ink-primary"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-surface">
+                <Camera className="h-4 w-4" />
               </span>
-              <span className="telemetry border border-hairline px-1.5 py-0.5 text-[9px] text-accent">
-                0% FEE
-              </span>
-            </div>
-            <p className="mt-3 text-xs leading-relaxed text-ink-secondary">
-              Precision optical marketplace connecting clients and studios directly
-              with verified photographers, cinematographers, and visual storytellers.
+              <span>ShutterWork</span>
+            </Link>
+            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+              The bright, direct marketplace connecting clients and brands with
+              verified photographers and filmmakers—with 0% booking commission.
             </p>
           </div>
 
-          {/* Explore */}
+          {/* Column 2: Find Talent */}
           <div>
-            <h3 className="telemetry text-[11px] uppercase text-ink-primary">
-              Explore
+            <h3 className="font-display text-sm font-bold text-ink-primary">
+              Find Talent
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-ink-secondary">
+            <ul className="mt-3 space-y-2.5 text-sm text-ink-secondary">
               <li>
                 <Link href="/events" className="hover:text-accent transition-colors">
-                  Events &amp; Weddings
+                  Wedding &amp; Event Photographers
                 </Link>
               </li>
               <li>
                 <Link href="/studio" className="hover:text-accent transition-colors">
-                  Cinema, Fashion &amp; Art
+                  Cinema, Fashion &amp; Commercial
                 </Link>
               </li>
               <li>
                 <Link href="/pricing" className="hover:text-accent transition-colors">
-                  Unlock Plans
+                  Event Pass &amp; Studio Plans
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* For Creators */}
+          {/* Column 3: For Creators */}
           <div>
-            <h3 className="telemetry text-[11px] uppercase text-ink-primary">
+            <h3 className="font-display text-sm font-bold text-ink-primary">
               For Creators
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-ink-secondary">
+            <ul className="mt-3 space-y-2.5 text-sm text-ink-secondary">
               <li>
-                <Link href="/auth?mode=signup" className="hover:text-accent transition-colors">
-                  Build Dual Portfolio
+                <Link
+                  href="/auth?mode=signup"
+                  className="hover:text-accent transition-colors"
+                >
+                  Create Free Portfolio
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/creator" className="hover:text-accent transition-colors">
+                <Link
+                  href="/dashboard/creator"
+                  className="hover:text-accent transition-colors"
+                >
                   Creator Studio
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/creator/billing" className="hover:text-accent transition-colors">
-                  Verified Pro &amp; Boosts
+                <Link
+                  href="/dashboard/creator/billing"
+                  className="hover:text-accent transition-colors"
+                >
+                  Verified Real Camera Badge
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Company */}
+          {/* Column 4: Support */}
           <div>
-            <h3 className="telemetry text-[11px] uppercase text-ink-primary">
-              Company
+            <h3 className="font-display text-sm font-bold text-ink-primary">
+              Support &amp; Trust
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-ink-secondary">
-              <li>
-                <Link href="/#how-it-works" className="hover:text-accent transition-colors">
-                  About CLICKON
-                </Link>
-              </li>
-              <li>
-                <Link href="/support" className="hover:text-accent transition-colors">
-                  Sponsorships &amp; Brand Partners
-                </Link>
-              </li>
-              <li>
-                <Link href="/support" className="hover:text-accent transition-colors">
-                  Careers &amp; Press
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div>
-            <h3 className="telemetry text-[11px] uppercase text-ink-primary">
-              Support
-            </h3>
-            <ul className="mt-3 space-y-2 text-xs text-ink-secondary">
+            <ul className="mt-3 space-y-2.5 text-sm text-ink-secondary">
               <li>
                 <Link href="/support" className="hover:text-accent transition-colors">
                   Help Center &amp; FAQs
                 </Link>
               </li>
               <li>
-                <Link href="/support#ticket" className="hover:text-accent transition-colors">
-                  Raise a Ticket
+                <Link
+                  href="/support#ticket"
+                  className="hover:text-accent transition-colors"
+                >
+                  Contact Support
                 </Link>
               </li>
               <li>
-                <Link href="/support" className="hover:text-accent transition-colors">
-                  Trust, Safety &amp; Privacy
+                <Link href="/#how-it-works" className="hover:text-accent transition-colors">
+                  How Zero Commission Works
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-hairline pt-6 sm:flex-row sm:items-center">
-          <p className="telemetry text-[10px] text-ink-secondary">
-            © 2026 CLICKON VISUAL MARKETPLACE · DIRECT WHATSAPP &amp; PHONE ACCESS · ZERO ESCROW
-          </p>
-          <p className="telemetry text-[10px] text-ink-secondary">
-            35MM ANALOG CALIBRATED UI
-          </p>
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-warm-border pt-6 sm:flex-row sm:items-center text-xs text-ink-secondary">
+          <p>© 2027 ShutterWork. Direct WhatsApp &amp; Phone Access · 0% Commission.</p>
+          <p>Warm Editorial Gallery · Real Camera Verified</p>
         </div>
       </div>
     </footer>

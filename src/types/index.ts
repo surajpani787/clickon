@@ -6,6 +6,8 @@ export type Currency = "INR" | "USD";
 
 export type BillingCycle = "monthly" | "quarterly" | "yearly";
 
+export type TurnaroundSpeed = "24h Teaser" | "3-Day Teaser" | "15-Day Album";
+
 export interface ExifData {
   camera: string;
   lens: string;
@@ -53,6 +55,23 @@ export interface CreatorContact {
   instagram?: string;
 }
 
+export interface CreatorReview {
+  id: string;
+  author: string;
+  city: string;
+  eventType: string;
+  rating: number;
+  comment: string;
+  date: string;
+}
+
+export interface LinkedCrewMember {
+  name: string;
+  role: string;
+  city: string;
+  slug?: string;
+}
+
 export interface Creator {
   id: string;
   slug: string;
@@ -66,6 +85,13 @@ export interface Creator {
   experienceYears: number;
   responseTime: string;
   verifiedPro: boolean;
+  verifiedRealCamera: boolean;
+  availableThisWeek: boolean;
+  turnaroundSpeed: TurnaroundSpeed;
+  rating: number;
+  reviewCount: number;
+  reviews: CreatorReview[];
+  linkedCrew: LinkedCrewMember[];
   cityRank: number;
   tracks: AppMode[];
   creatorType: "Solo" | "Team / Studio" | "Drone Operator" | "Editor";
@@ -117,10 +143,13 @@ export interface EventFilterState {
   style: string;
   budgetTier: string;
   deliverable: string;
+  turnaround: string;
   creatorType: string;
   language: string;
   availabilityMonth: string;
   verifiedOnly: boolean;
+  verifiedRealCameraOnly: boolean;
+  availableThisWeekOnly: boolean;
   sortBy: "recommended" | "most_unlocked" | "newest" | "price_asc";
 }
 
@@ -131,9 +160,12 @@ export interface CinemaFilterState {
   cameraSystem: string;
   workType: string;
   travelScope: string;
+  turnaround: string;
   hasCrewAndRig: boolean;
   hasOwnStudio: boolean;
   verifiedOnly: boolean;
+  verifiedRealCameraOnly: boolean;
+  availableThisWeekOnly: boolean;
   sortBy: "recommended" | "most_unlocked" | "newest";
 }
 
@@ -148,7 +180,11 @@ export interface CastingBoard {
 export interface LeadActivity {
   id: string;
   clientCity: string;
-  clientType: "Wedding Client" | "Industry Producer" | "Fashion Brand" | "Event Planner";
+  clientType:
+    | "Wedding Client"
+    | "Industry Producer"
+    | "Fashion Brand"
+    | "Event Planner";
   track: AppMode;
   action: "Unlocked WhatsApp" | "Unlocked Direct Phone" | "Unlocked Email";
   date: string;

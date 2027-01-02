@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import {
-  Aperture,
   AtSign,
   Check,
   Copy,
   Globe,
   Heart,
   Lock,
+  Mail,
   MessageCircle,
   Phone,
-  Mail,
+  ShieldCheck,
+  Star,
 } from "lucide-react";
 import { useClickonStore } from "@/store/useClickonStore";
 import { maskEmail, maskHandle, maskPhone } from "@/lib/utils/formatters";
@@ -21,16 +22,19 @@ import type { Creator } from "@/types";
 interface ContactGateCardProps {
   creator: Creator;
   compact?: boolean;
+  onOpenReview?: () => void;
 }
 
 export function ContactGateCard({
   creator,
   compact = false,
+  onOpenReview,
 }: ContactGateCardProps) {
   const unlockedCreatorIds = useClickonStore((s) => s.unlockedCreatorIds);
   const shortlistedIds = useClickonStore((s) => s.shortlistedIds);
   const creditsRemaining = useClickonStore((s) => s.creditsRemaining);
   const subscriptionPlanId = useClickonStore((s) => s.subscriptionPlanId);
+  const user = useClickonStore((s) => s.user);
   const unlockCreatorContact = useClickonStore((s) => s.unlockCreatorContact);
   const toggleShortlist = useClickonStore((s) => s.toggleShortlist);
 
@@ -45,31 +49,52 @@ export function ContactGateCard({
     setTimeout(() => setCopiedField(null), 1800);
   };
 
+  // Pre-filled WhatsApp brief populated from user's onboarding checklist
+  const buildBriefText = () => {
+    const parts: string[] = [
+      `Hi ${creator.name}, I found your portfolio on ShutterWork.`,
+    ];
+    if (user?.eventNeeds?.length) {
+      parts.push(`Event needs: ${user.eventNeeds.join(", ")}.`);
+    } else if (user?.industryRoles?.length) {
+      parts.push(`Project role: ${user.industryRoles.join(", ")}.`);
+    }
+    if (user?.preferredStyles?.length) {
+      parts.push(`Preferred style: ${user.preferredStyles.join(", ")}.`);
+    }
+    if (user?.city) {
+      parts.push(`Location: ${user.city}.`);
+    }
+    if (user?.budgetRange) {
+      parts.push(`Budget range: ${user.budgetRange}.`);
+    }
+    parts.push("Are you available to discuss?");
+    return parts.join(" ");
+  };
+
   const whatsappHref = `https://wa.me/${creator.contact.whatsapp.replace(
     /[^0-9]/g,
     ""
-  )}?text=${encodeURIComponent(
-    `Hi ${creator.name}, I found your portfolio on CLICKON and would love to discuss an upcoming project.`
-  )}`;
+  )}?text=${encodeURIComponent(buildBriefText())}`;
 
   return (
     <div
       className={cn(
-        "relative overflow-hidden border border-hairline bg-surface",
+        "relative overflow-hidden rounded-2xl border border-warm-border bg-surface shadow-[0_4px_20px_rgba(20,20,19,0.06)]",
         compact ? "p-4" : "p-5"
       )}
     >
-      {/* Top optical status strip */}
-      <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
+      {/* Top status strip */}
+      <div className="mb-4 flex items-center justify-between border-b border-warm-border pb-3">
         <div className="flex items-center gap-2">
           <span
             className={cn(
               "h-2 w-2 rounded-full",
-              isUnlocked ? "bg-emerald-400" : "bg-accent"
+              isUnlocked ? "bg-trust" : "bg-accent"
             )}
           />
-          <span className="telemetry text-[11px] uppercase text-ink-secondary">
-            {isUnlocked ? "DIRECT CONTACT UNLOCKED" : "OPTICAL PRIVACY GATE"}
+          <span className="text-xs font-semibold text-ink-secondary">
+            {isUnlocked ? "Direct Contact Unlocked" : "Direct Contact Locked"}
           </span>
         </div>
         <button
@@ -77,28 +102,28 @@ export function ContactGateCard({
           onClick={() => toggleShortlist(creator.id)}
           aria-label={isShortlisted ? "Remove from shortlist" : "Save to shortlist"}
           className={cn(
-            "inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors cursor-pointer",
+            "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
             isShortlisted
               ? "border-accent bg-accent-soft text-accent"
-              : "border-hairline text-ink-secondary hover:border-accent/50 hover:text-ink-primary"
+              : "border-warm-border text-ink-secondary hover:border-accent hover:text-ink-primary"
           )}
         >
           <Heart
             className={cn("h-3.5 w-3.5", isShortlisted && "fill-current")}
-            strokeWidth={1.5}
+            strokeWidth={1.75}
           />
-          <span>{isShortlisted ? "Saved" : "Shortlist"}</span>
+          <span>{isShortlisted ? "Saved" : "Save"}</span>
         </button>
       </div>
 
       {/* Contact fields */}
       <div className="space-y-2.5">
-        <div className="flex items-center justify-between border border-hairline bg-canvas/60 px-3 py-2.5">
+        <div className="flex items-center justify-between rounded-xl border border-warm-border bg-canvas px-3 py-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Phone className="h-4 w-4 text-accent shrink-0" strokeWidth={1.5} />
+            <Phone className="h-4 w-4 text-accent shrink-0" />
             <span
               className={cn(
-                "telemetry text-xs truncate",
+                "text-xs font-medium truncate",
                 !isUnlocked && "blur-[3px] select-none text-ink-secondary"
               )}
             >
@@ -108,21 +133,21 @@ export function ContactGateCard({
           {isUnlocked ? (
             <a
               href={`tel:${creator.contact.phone}`}
-              className="telemetry text-[11px] text-accent hover:underline shrink-0"
+              className="text-xs font-semibold text-accent hover:underline shrink-0"
             >
-              CALL
+              Call
             </a>
           ) : (
-            <Lock className="h-3.5 w-3.5 text-ink-secondary shrink-0" strokeWidth={1.5} />
+            <Lock className="h-3.5 w-3.5 text-ink-secondary shrink-0" />
           )}
         </div>
 
-        <div className="flex items-center justify-between border border-hairline bg-canvas/60 px-3 py-2.5">
+        <div className="flex items-center justify-between rounded-xl border border-warm-border bg-canvas px-3 py-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Mail className="h-4 w-4 text-accent shrink-0" strokeWidth={1.5} />
+            <Mail className="h-4 w-4 text-accent shrink-0" />
             <span
               className={cn(
-                "telemetry text-xs truncate",
+                "text-xs font-medium truncate",
                 !isUnlocked && "blur-[3px] select-none text-ink-secondary"
               )}
             >
@@ -133,34 +158,34 @@ export function ContactGateCard({
             <button
               type="button"
               onClick={() => handleCopy("email", creator.contact.email)}
-              className="telemetry inline-flex items-center gap-1 text-[11px] text-accent hover:underline cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline cursor-pointer shrink-0"
             >
               {copiedField === "email" ? (
                 <>
-                  <Check className="h-3 w-3" /> COPIED
+                  <Check className="h-3 w-3" /> Copied
                 </>
               ) : (
                 <>
-                  <Copy className="h-3 w-3" /> COPY
+                  <Copy className="h-3 w-3" /> Copy
                 </>
               )}
             </button>
           ) : (
-            <Lock className="h-3.5 w-3.5 text-ink-secondary shrink-0" strokeWidth={1.5} />
+            <Lock className="h-3.5 w-3.5 text-ink-secondary shrink-0" />
           )}
         </div>
 
         {(creator.contact.instagram || creator.contact.website) && (
-          <div className="flex items-center justify-between border border-hairline bg-canvas/60 px-3 py-2.5">
+          <div className="flex items-center justify-between rounded-xl border border-warm-border bg-canvas px-3 py-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
               {creator.contact.instagram ? (
-                <AtSign className="h-4 w-4 text-accent shrink-0" strokeWidth={1.5} />
+                <AtSign className="h-4 w-4 text-accent shrink-0" />
               ) : (
-                <Globe className="h-4 w-4 text-accent shrink-0" strokeWidth={1.5} />
+                <Globe className="h-4 w-4 text-accent shrink-0" />
               )}
               <span
                 className={cn(
-                  "telemetry text-xs truncate",
+                  "text-xs font-medium truncate",
                   !isUnlocked && "blur-[3px] select-none text-ink-secondary"
                 )}
               >
@@ -170,53 +195,66 @@ export function ContactGateCard({
               </span>
             </div>
             {!isUnlocked && (
-              <Lock className="h-3.5 w-3.5 text-ink-secondary shrink-0" strokeWidth={1.5} />
+              <Lock className="h-3.5 w-3.5 text-ink-secondary shrink-0" />
             )}
           </div>
         )}
       </div>
 
       {/* Primary Action */}
-      <div className="mt-4">
+      <div className="mt-4 space-y-2">
         {isUnlocked ? (
-          <div className="grid grid-cols-2 gap-2">
+          <>
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-accent px-3 py-2.5 text-xs font-semibold text-canvas transition-colors hover:bg-accent-hover"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-trust px-4 py-3 text-xs font-semibold text-surface transition-opacity hover:opacity-95"
             >
-              <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
-              Chat on WhatsApp
+              <MessageCircle className="h-4 w-4" strokeWidth={2} />
+              <span>Chat on WhatsApp (Pre-filled Brief)</span>
             </a>
-            <a
-              href={`tel:${creator.contact.phone}`}
-              className="inline-flex items-center justify-center gap-2 border border-hairline bg-elevated px-3 py-2.5 text-xs font-medium text-ink-primary transition-colors hover:border-accent/60"
-            >
-              <Phone className="h-4 w-4 text-accent" strokeWidth={1.5} />
-              Call Now
-            </a>
-          </div>
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href={`tel:${creator.contact.phone}`}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-warm-border bg-canvas px-3 py-2.5 text-xs font-semibold text-ink-primary hover:border-accent"
+              >
+                <Phone className="h-3.5 w-3.5 text-accent" />
+                <span>Call Now</span>
+              </a>
+              {onOpenReview && (
+                <button
+                  type="button"
+                  onClick={onOpenReview}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-warm-border bg-canvas px-3 py-2.5 text-xs font-semibold text-ink-primary hover:border-accent cursor-pointer"
+                >
+                  <Star className="h-3.5 w-3.5 text-accent" />
+                  <span>Leave Review</span>
+                </button>
+              )}
+            </div>
+          </>
         ) : (
           <button
             type="button"
             onClick={() => unlockCreatorContact(creator.id)}
-            className="flex w-full items-center justify-center gap-2 bg-accent px-4 py-3 text-xs font-semibold uppercase tracking-wider text-canvas transition-colors hover:bg-accent-hover cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-xs font-semibold text-surface shadow-sm transition-colors hover:bg-accent-hover cursor-pointer"
           >
-            <Aperture className="h-4 w-4" strokeWidth={1.75} />
+            <Lock className="h-4 w-4" />
             <span>
               {subscriptionPlanId && creditsRemaining > 0
-                ? `Unlock Direct Contact (1 Credit · ${
+                ? `Unlock Direct WhatsApp & Phone (1 Credit · ${
                     creditsRemaining >= 999 ? "∞" : creditsRemaining
                   } left)`
-                : "Unlock Direct WhatsApp & Contact"}
+                : "Unlock Direct WhatsApp & Phone"}
             </span>
           </button>
         )}
       </div>
 
-      <p className="mt-3 text-center font-mono text-[10px] text-ink-secondary">
-        0% BOOKING COMMISSION · DIRECT CREATOR NEGOTIATION
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-medium text-ink-secondary">
+        <ShieldCheck className="h-3.5 w-3.5 text-trust" />
+        <span>1 credit · 0% booking commission</span>
       </p>
     </div>
   );

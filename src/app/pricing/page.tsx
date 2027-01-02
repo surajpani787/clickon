@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Aperture, Check, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, ShieldCheck, Sparkles } from "lucide-react";
 import { SUBSCRIPTION_PLANS } from "@/lib/data/plans";
 import { useClickonStore } from "@/store/useClickonStore";
 import { formatPrice } from "@/lib/utils/formatters";
@@ -24,38 +24,37 @@ export default function PricingPage() {
     activateSubscription(planId, numCredits);
     setJustActivated(planId);
     setTimeout(() => {
-      router.push(planId === "verified-pro-creator" ? "/dashboard/creator" : "/events");
+      router.push(
+        planId === "verified-pro-creator" ? "/dashboard/creator" : "/events"
+      );
     }, 900);
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-6 border-b border-hairline pb-8 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-6 border-b border-warm-border pb-8 lg:flex-row lg:items-end">
         <div>
-          <div className="flex items-center gap-2 text-accent">
-            <Aperture className="h-4 w-4" strokeWidth={1.5} />
-            <span className="telemetry text-[11px] uppercase">
-              0% BOOKING COMMISSION · DIRECT ACCESS
-            </span>
-          </div>
-          <h1 className="mt-2 font-display text-3xl font-bold text-ink-primary sm:text-4xl">
-            Unlock Direct Contacts. Keep 100% of Your Budget.
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-trust-soft px-3 py-1 text-xs font-semibold text-trust">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            0% Booking Commission · Direct Access
+          </span>
+          <h1 className="mt-3 font-display text-3xl font-bold text-ink-primary sm:text-4xl">
+            Simple, Transparent Passes
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-ink-secondary">
-            Browsing portfolios, reels, and EXIF specs is always free. Subscribe
-            only when you are ready to unlock direct WhatsApp, phone, and email
-            contacts.
+            Browsing portfolios, turnaround speeds, and verified reviews is
+            always free. Unlock direct WhatsApp &amp; phone contacts when
+            you&apos;re ready to reach out.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex border border-hairline bg-surface p-0.5 font-mono text-[11px]">
+          <div className="inline-flex rounded-xl border border-warm-border bg-surface p-1 text-xs font-semibold">
             {(
               [
-                { id: "monthly", label: "MONTHLY" },
-                { id: "quarterly", label: "QUARTERLY · SAVE 15%" },
-                { id: "yearly", label: "YEARLY · SAVE 25%" },
+                { id: "monthly", label: "Monthly" },
+                { id: "quarterly", label: "Quarterly (-15%)" },
+                { id: "yearly", label: "Yearly (-25%)" },
               ] as const
             ).map((c) => (
               <button
@@ -63,9 +62,9 @@ export default function PricingPage() {
                 type="button"
                 onClick={() => setBillingCycle(c.id)}
                 className={cn(
-                  "px-3 py-1.5 cursor-pointer transition-colors",
+                  "rounded-lg px-3 py-1.5 cursor-pointer transition-colors",
                   billingCycle === c.id
-                    ? "bg-accent text-canvas font-semibold"
+                    ? "bg-accent text-surface"
                     : "text-ink-secondary hover:text-ink-primary"
                 )}
               >
@@ -74,16 +73,16 @@ export default function PricingPage() {
             ))}
           </div>
 
-          <div className="inline-flex border border-hairline bg-surface p-0.5 font-mono text-[11px]">
+          <div className="inline-flex rounded-xl border border-warm-border bg-surface p-1 text-xs font-semibold">
             {(["INR", "USD"] as const).map((curr) => (
               <button
                 key={curr}
                 type="button"
                 onClick={() => setCurrency(curr)}
                 className={cn(
-                  "px-3 py-1.5 cursor-pointer transition-colors",
+                  "rounded-lg px-3 py-1.5 cursor-pointer transition-colors",
                   currency === curr
-                    ? "bg-accent text-canvas font-semibold"
+                    ? "bg-accent text-surface"
                     : "text-ink-secondary hover:text-ink-primary"
                 )}
               >
@@ -94,8 +93,7 @@ export default function PricingPage() {
         </div>
       </div>
 
-      {/* Plan Cards */}
-      <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
         {SUBSCRIPTION_PLANS.map((plan) => {
           const isCurrent = subscriptionPlanId === plan.id;
           const isSuccess = justActivated === plan.id;
@@ -103,19 +101,17 @@ export default function PricingPage() {
             <div
               key={plan.id}
               className={cn(
-                "flex flex-col justify-between border p-6 transition-colors",
-                plan.highlighted
-                  ? "border-accent bg-elevated"
-                  : "border-hairline bg-surface"
+                "card-elevated flex flex-col justify-between rounded-2xl p-6",
+                plan.highlighted && "border-2 border-accent"
               )}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="telemetry text-[10px] uppercase text-accent">
+                  <span className="text-xs font-bold text-accent">
                     {plan.audience}
                   </span>
                   {plan.badge && (
-                    <span className="telemetry bg-accent-soft px-2 py-0.5 text-[9px] text-accent">
+                    <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-bold text-accent">
                       {plan.badge}
                     </span>
                   )}
@@ -128,8 +124,8 @@ export default function PricingPage() {
                   {plan.tagline}
                 </p>
 
-                <div className="mt-5 flex items-baseline gap-1.5 border-y border-hairline py-4">
-                  <span className="telemetry text-3xl font-bold text-ink-primary">
+                <div className="mt-5 flex items-baseline gap-1.5 border-y border-warm-border py-4">
+                  <span className="font-display text-3xl font-extrabold text-ink-primary">
                     {formatPrice(
                       plan.priceINR[billingCycle],
                       plan.priceUSD[billingCycle],
@@ -141,10 +137,10 @@ export default function PricingPage() {
                   </span>
                 </div>
 
-                <div className="mt-3 telemetry text-[11px] text-accent">
+                <div className="mt-3 text-xs font-bold text-trust">
                   {plan.creditsIncluded === "Unlimited"
-                    ? "UNLIMITED CONTACT UNLOCKS"
-                    : `${plan.creditsIncluded} CONTACT UNLOCKS`}
+                    ? "Unlimited Contact Unlocks"
+                    : `${plan.creditsIncluded} Direct Contact Unlocks`}
                 </div>
 
                 <ul className="mt-4 space-y-2.5">
@@ -153,7 +149,7 @@ export default function PricingPage() {
                       key={feat}
                       className="flex items-start gap-2 text-xs text-ink-secondary"
                     >
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-trust" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -164,17 +160,17 @@ export default function PricingPage() {
                 type="button"
                 onClick={() => handleActivate(plan.id, plan.creditsIncluded)}
                 className={cn(
-                  "mt-6 flex w-full items-center justify-center gap-2 py-3 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer",
+                  "mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-colors cursor-pointer",
                   isSuccess
-                    ? "bg-emerald-500 text-canvas"
+                    ? "bg-trust text-surface"
                     : plan.highlighted
-                    ? "bg-accent text-canvas hover:bg-accent-hover"
-                    : "border border-hairline bg-canvas text-ink-primary hover:border-accent hover:text-accent"
+                    ? "bg-accent text-surface hover:bg-accent-hover"
+                    : "border border-warm-border bg-canvas text-ink-primary hover:border-accent hover:text-accent"
                 )}
               >
                 {isSuccess ? (
                   <>
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Sparkles className="h-4 w-4" />
                     <span>Activated! Redirecting...</span>
                   </>
                 ) : isCurrent ? (
@@ -186,26 +182,6 @@ export default function PricingPage() {
             </div>
           );
         })}
-      </div>
-
-      {/* Zero Commission Guarantee */}
-      <div className="mt-10 flex flex-col items-start justify-between gap-4 border border-hairline bg-surface p-6 sm:flex-row sm:items-center">
-        <div className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" strokeWidth={1.5} />
-          <div>
-            <h3 className="font-display text-sm font-semibold text-ink-primary">
-              Zero Escrow. Zero 2% Booking Commission.
-            </h3>
-            <p className="mt-0.5 text-xs text-ink-secondary">
-              Unlike agency marketplaces, CLICKON never sits between you and your
-              photographer or DoP. Negotiate rates, contracts, and travel
-              directly on WhatsApp or Phone.
-            </p>
-          </div>
-        </div>
-        <span className="telemetry shrink-0 border border-accent/40 bg-accent-soft px-3 py-1.5 text-[11px] text-accent">
-          100% DIRECT TO CREATOR
-        </span>
       </div>
     </div>
   );

@@ -16,20 +16,20 @@ export default function CreatorPrivacyPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-warm-border pb-5 sm:flex-row sm:items-end">
         <div>
           <div className="flex items-center gap-2 text-accent">
-            <Lock className="h-4 w-4" strokeWidth={1.5} />
-            <span className="telemetry text-[11px] uppercase">
-              OPTICAL PRIVACY GATE
+            <Lock className="h-4 w-4" />
+            <span className="text-xs font-bold uppercase tracking-wider">
+              Anti-Spam Protection
             </span>
           </div>
           <h1 className="mt-1 font-display text-2xl font-bold text-ink-primary">
-            Contact &amp; Privacy Controls
+            Contact Privacy Preview
           </h1>
-          <p className="mt-1 text-xs text-ink-secondary">
-            These details are encrypted and masked until a subscribed client
-            spends a contact-unlock credit.
+          <p className="mt-1 text-sm text-ink-secondary">
+            Your phone, WhatsApp, and email stay hidden until a client unlocks
+            your contact.
           </p>
         </div>
 
@@ -37,16 +37,16 @@ export default function CreatorPrivacyPage() {
           type="button"
           onClick={() => setPreviewLocked((v) => !v)}
           className={cn(
-            "inline-flex items-center gap-2 border px-4 py-2 text-xs font-medium cursor-pointer transition-colors",
+            "inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold cursor-pointer transition-colors",
             previewLocked
               ? "border-accent bg-accent-soft text-accent"
-              : "border-hairline bg-surface text-ink-primary"
+              : "border-warm-border bg-surface text-ink-primary"
           )}
         >
           {previewLocked ? (
             <>
               <EyeOff className="h-3.5 w-3.5" />
-              <span>Preview: Unsubscribed Client</span>
+              <span>Preview: Locked Visitor</span>
             </>
           ) : (
             <>
@@ -58,26 +58,25 @@ export default function CreatorPrivacyPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Editable Form */}
-        <div className="space-y-4 border border-hairline bg-surface p-5">
-          <h2 className="font-display text-base font-semibold text-ink-primary">
+        <div className="card-elevated space-y-4 rounded-2xl p-5">
+          <h2 className="font-display text-base font-bold text-ink-primary">
             Direct Contact Channels
           </h2>
           {[
-            { label: "WHATSAPP NUMBER", val: whatsapp, set: setWhatsapp },
-            { label: "DIRECT PHONE", val: phone, set: setPhone },
-            { label: "STUDIO EMAIL", val: email, set: setEmail },
-            { label: "WEBSITE URL", val: website, set: setWebsite },
-            { label: "INSTAGRAM HANDLE", val: instagram, set: setInstagram },
+            { label: "WhatsApp Number", val: whatsapp, set: setWhatsapp },
+            { label: "Direct Phone", val: phone, set: setPhone },
+            { label: "Studio Email", val: email, set: setEmail },
+            { label: "Website URL", val: website, set: setWebsite },
+            { label: "Instagram Handle", val: instagram, set: setInstagram },
           ].map((f) => (
             <div key={f.label}>
-              <label className="telemetry block text-[10px] text-ink-secondary">
+              <label className="block text-xs font-semibold text-ink-secondary">
                 {f.label}
               </label>
               <input
                 value={f.val}
                 onChange={(e) => f.set(e.target.value)}
-                className="mt-1 w-full border border-hairline bg-canvas px-3 py-2 text-xs text-ink-primary focus:border-accent focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-warm-border bg-canvas px-3 py-2 text-xs text-ink-primary focus:border-accent focus:outline-none"
               />
             </div>
           ))}
@@ -88,19 +87,18 @@ export default function CreatorPrivacyPage() {
               setSaved(true);
               setTimeout(() => setSaved(false), 1800);
             }}
-            className="inline-flex items-center gap-2 bg-accent px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-canvas cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-surface hover:bg-accent-hover cursor-pointer"
           >
             {saved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
             <span>{saved ? "Saved" : "Update Contact Details"}</span>
           </button>
         </div>
 
-        {/* Live Gate Preview */}
-        <div className="border border-hairline bg-surface p-5">
-          <span className="telemetry text-[10px] uppercase text-accent">
-            LIVE PUBLIC PROFILE PREVIEW
+        <div className="card-elevated rounded-2xl p-5">
+          <span className="text-xs font-bold uppercase tracking-wider text-accent">
+            Live Profile Preview
           </span>
-          <h2 className="mt-1 font-display text-base font-semibold text-ink-primary">
+          <h2 className="mt-1 font-display text-base font-bold text-ink-primary">
             {previewLocked
               ? "What Unsubscribed Visitors See"
               : "What Unlocked Clients See"}
@@ -121,14 +119,14 @@ export default function CreatorPrivacyPage() {
             ].map((row) => (
               <div
                 key={row.label}
-                className="flex items-center justify-between border border-hairline bg-canvas/70 px-3 py-2.5"
+                className="flex items-center justify-between rounded-xl border border-warm-border bg-canvas px-3.5 py-2.5"
               >
-                <span className="telemetry text-[10px] uppercase text-ink-secondary">
+                <span className="text-xs font-semibold text-ink-secondary">
                   {row.label}
                 </span>
                 <span
                   className={cn(
-                    "telemetry text-xs",
+                    "text-xs font-medium",
                     previewLocked
                       ? "blur-[3px] select-none text-ink-secondary"
                       : "text-ink-primary"

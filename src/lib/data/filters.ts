@@ -33,7 +33,8 @@ export const EVENT_STYLES = [
 
 export const BUDGET_TIERS = [
   { id: "all", label: "Any Budget" },
-  { id: "under_50k", label: "₹25k – ₹50k ($300 – $650)" },
+  { id: "under_25k", label: "Under ₹25k ($300)" },
+  { id: "25k_50k", label: "₹25k – ₹50k ($300 – $650)" },
   { id: "50k_1l", label: "₹50k – ₹1L ($650 – $1.2k)" },
   { id: "1l_plus", label: "₹1L+ ($1.2k+)" },
 ];
@@ -43,6 +44,13 @@ export const DELIVERABLES = [
   "Drone Coverage",
   "Hardbound Album",
   "Raw Footage",
+];
+
+export const TURNAROUND_SPEEDS = [
+  "Any Turnaround",
+  "24h Teaser",
+  "3-Day Teaser",
+  "15-Day Album",
 ];
 
 export const CREATOR_TYPES = [
@@ -62,7 +70,6 @@ export const LANGUAGES = [
   "Tamil",
   "Malayalam",
   "Arabic",
-  "Japanese",
 ];
 
 export const AVAILABILITY_MONTHS = [

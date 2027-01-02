@@ -6,16 +6,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
-  Aperture,
+  ArrowRight,
   Camera,
   Clapperboard,
   HeartHandshake,
-  Mail,
   Lock,
-  ArrowRight,
+  Mail,
 } from "lucide-react";
 import { useClickonStore } from "@/store/useClickonStore";
-import { ViewfinderFrame } from "@/components/viewfinder/ViewfinderFrame";
 import { cn } from "@/lib/utils/cn";
 import type { UserRole } from "@/types";
 
@@ -42,13 +40,13 @@ const ROLES: {
   {
     id: "industry_client",
     title: "Industry / Hiring Client",
-    desc: "Producer, casting director, fashion brand, or manager hiring DoPs or editorial talent.",
+    desc: "Brand, producer, or manager hiring DoPs or editorial talent.",
     icon: Clapperboard,
   },
   {
     id: "creator",
     title: "Creator",
-    desc: "Photographer, videographer, cinematographer, drone pilot, or studio building a dual portfolio.",
+    desc: "Photographer, filmmaker, drone pilot, or studio.",
     icon: Camera,
   },
 ];
@@ -68,11 +66,7 @@ function AuthPageContent() {
     formState: { errors },
   } = useForm<AuthFormValues>({
     resolver: zodResolver(authSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-      name: "",
-    },
+    defaultValues: { email: "", password: "", name: "" },
   });
 
   const completeAuth = (email: string, name?: string) => {
@@ -80,22 +74,24 @@ function AuthPageContent() {
       name && name.trim().length > 0
         ? name.trim()
         : email.split("@")[0].replace(/[._-]/g, " ");
+
     signIn({
       name: derivedName,
       email,
       role: selectedRole,
       city: "Mumbai",
-      onboarded: mode === "signin",
+      onboarded: mode === "signin" || selectedRole === "creator",
     });
-    if (mode === "signup") {
+
+    if (selectedRole === "creator") {
+      router.push("/dashboard/creator");
+    } else if (mode === "signup") {
       router.push("/onboarding");
     } else if (redirectTarget) {
       router.push(redirectTarget);
     } else {
       router.push(
-        selectedRole === "creator"
-          ? "/dashboard/creator"
-          : selectedRole === "industry_client"
+        selectedRole === "industry_client"
           ? "/dashboard/industry"
           : "/dashboard/event"
       );
@@ -111,216 +107,192 @@ function AuthPageContent() {
   };
 
   return (
-    <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl lg:grid-cols-2">
-      {/* Left Panel: Editorial Monochrome Frame */}
-      <div className="relative hidden lg:flex flex-col justify-between border-r border-hairline bg-surface p-8">
-        <ViewfinderFrame
-          alwaysShowBrackets
-          frameLabel="ISO 400 · LEICA M11 MONOCHROM · 35MM"
-          className="relative flex-1 overflow-hidden"
-        >
-          <img
-            src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=85"
-            alt="Analog camera studio"
-            className="h-full w-full object-cover grayscale contrast-125"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/40 to-transparent" />
-          <div className="absolute bottom-6 left-6 right-6 z-10">
-            <span className="telemetry text-[11px] uppercase text-accent">
-              DIRECT VISUAL ACCESS
+    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-2xl items-center justify-center px-4 py-12 sm:px-6">
+      <div className="card-elevated w-full rounded-2xl p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-warm-border pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-surface">
+              <Camera className="h-4 w-4" />
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold text-ink-primary">
-              No Agencies. No Escrow. Just Craft.
-            </h2>
-            <p className="mt-2 text-sm text-ink-secondary">
-              Whether you are hiring a DoP for a 2.39:1 commercial or booking a
-              candid wedding storyteller, CLICKON connects you directly.
-            </p>
-          </div>
-        </ViewfinderFrame>
-      </div>
-
-      {/* Right Panel: Recessed Matte-Dark Auth Card */}
-      <div className="flex items-center justify-center px-4 py-10 sm:px-8">
-        <div className="w-full max-w-md border border-hairline bg-surface p-6 sm:p-8">
-          <div className="flex items-center justify-between border-b border-hairline pb-4">
-            <div className="flex items-center gap-2">
-              <Aperture className="h-5 w-5 text-accent" strokeWidth={1.5} />
-              <span className="font-display text-lg font-bold text-ink-primary">
-                {mode === "signup" ? "Create CLICKON Account" : "Welcome Back"}
-              </span>
-            </div>
-            <div className="inline-flex border border-hairline bg-canvas p-0.5 font-mono text-[10px]">
-              <button
-                type="button"
-                onClick={() => setMode("signup")}
-                className={cn(
-                  "px-2.5 py-1 cursor-pointer transition-colors",
-                  mode === "signup"
-                    ? "bg-accent text-canvas font-semibold"
-                    : "text-ink-secondary"
-                )}
-              >
-                SIGN UP
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode("signin")}
-                className={cn(
-                  "px-2.5 py-1 cursor-pointer transition-colors",
-                  mode === "signin"
-                    ? "bg-accent text-canvas font-semibold"
-                    : "text-ink-secondary"
-                )}
-              >
-                LOG IN
-              </button>
-            </div>
-          </div>
-
-          {/* Mandatory 3-Role Picker */}
-          <div className="mt-5">
-            <label className="telemetry block text-[10px] uppercase text-ink-secondary">
-              SELECT YOUR ROLE {mode === "signup" ? "(REQUIRED)" : ""}
-            </label>
-            <div className="mt-2 space-y-2">
-              {ROLES.map((r) => {
-                const Icon = r.icon;
-                const active = selectedRole === r.id;
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => setSelectedRole(r.id)}
-                    className={cn(
-                      "flex w-full items-start gap-3 border p-3 text-left transition-colors cursor-pointer",
-                      active
-                        ? "border-accent bg-accent-soft"
-                        : "border-hairline bg-canvas/50 hover:border-accent/50"
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "mt-0.5 h-4 w-4 shrink-0",
-                        active ? "text-accent" : "text-ink-secondary"
-                      )}
-                      strokeWidth={1.5}
-                    />
-                    <div>
-                      <div className="text-xs font-semibold text-ink-primary">
-                        {r.title}
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-ink-secondary">
-                        {r.desc}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Google OAuth */}
-          <button
-            type="button"
-            onClick={handleGoogleAuth}
-            className="mt-5 flex w-full items-center justify-center gap-2.5 border border-hairline bg-elevated py-2.5 text-xs font-semibold text-ink-primary transition-colors hover:border-accent cursor-pointer"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#EA4335"
-                d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
-              />
-              <path
-                fill="#4285F4"
-                d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 12.3s.6 3.3 1.6 5.3l3.7-2.8z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.6C3.5 20.4 7.4 23.5 12 23.5z"
-              />
-            </svg>
-            <span>Continue with Google</span>
-          </button>
-
-          <div className="my-4 flex items-center gap-3">
-            <div className="h-px flex-1 bg-hairline" />
-            <span className="telemetry text-[10px] text-ink-secondary">
-              OR WITH EMAIL
-            </span>
-            <div className="h-px flex-1 bg-hairline" />
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-            {mode === "signup" && (
-              <div>
-                <label className="telemetry block text-[10px] uppercase text-ink-secondary">
-                  FULL NAME / STUDIO NAME
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g., Priya Sharma"
-                  {...register("name")}
-                  className="mt-1 w-full border border-hairline bg-canvas px-3 py-2 text-xs text-ink-primary placeholder:text-ink-secondary/50 focus:border-accent focus:outline-none"
-                />
-              </div>
-            )}
-
             <div>
-              <label className="telemetry block text-[10px] uppercase text-ink-secondary">
-                EMAIL ADDRESS
-              </label>
-              <div className="relative mt-1">
-                <Mail className="absolute left-3 top-2.5 h-3.5 w-3.5 text-ink-secondary" />
-                <input
-                  type="email"
-                  placeholder="you@studio.com"
-                  {...register("email")}
-                  className="w-full border border-hairline bg-canvas py-2 pl-9 pr-3 text-xs text-ink-primary placeholder:text-ink-secondary/50 focus:border-accent focus:outline-none"
-                />
-              </div>
-              {errors.email && (
-                <p className="mt-1 text-[11px] text-rec">
-                  {errors.email.message}
-                </p>
-              )}
+              <h1 className="font-display text-xl font-bold text-ink-primary">
+                {mode === "signup" ? "Join ShutterWork Free" : "Welcome Back"}
+              </h1>
+              <p className="text-xs text-ink-secondary">
+                Direct contact · 0% commission
+              </p>
             </div>
+          </div>
 
-            <div>
-              <label className="telemetry block text-[10px] uppercase text-ink-secondary">
-                PASSWORD
-              </label>
-              <div className="relative mt-1">
-                <Lock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-ink-secondary" />
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  {...register("password")}
-                  className="w-full border border-hairline bg-canvas py-2 pl-9 pr-3 text-xs text-ink-primary placeholder:text-ink-secondary/50 focus:border-accent focus:outline-none"
-                />
-              </div>
-              {errors.password && (
-                <p className="mt-1 text-[11px] text-rec">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-
+          <div className="inline-flex rounded-xl border border-warm-border bg-canvas p-1 text-xs font-semibold">
             <button
-              type="submit"
-              className="mt-2 flex w-full items-center justify-center gap-2 bg-accent py-2.5 text-xs font-semibold uppercase tracking-wider text-canvas hover:bg-accent-hover transition-colors cursor-pointer"
+              type="button"
+              onClick={() => setMode("signup")}
+              className={cn(
+                "rounded-lg px-3 py-1.5 cursor-pointer transition-colors",
+                mode === "signup"
+                  ? "bg-accent text-surface"
+                  : "text-ink-secondary hover:text-ink-primary"
+              )}
             >
-              <span>
-                {mode === "signup" ? "Continue to Onboarding" : "Sign In"}
-              </span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              Sign Up
             </button>
-          </form>
+            <button
+              type="button"
+              onClick={() => setMode("signin")}
+              className={cn(
+                "rounded-lg px-3 py-1.5 cursor-pointer transition-colors",
+                mode === "signin"
+                  ? "bg-accent text-surface"
+                  : "text-ink-secondary hover:text-ink-primary"
+              )}
+            >
+              Log In
+            </button>
+          </div>
         </div>
+
+        {/* 3-Card Role Selection */}
+        <div className="mt-5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary">
+            I am joining as
+          </label>
+          <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+            {ROLES.map((r) => {
+              const Icon = r.icon;
+              const active = selectedRole === r.id;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => setSelectedRole(r.id)}
+                  className={cn(
+                    "flex flex-col items-start rounded-xl border p-3.5 text-left transition-all cursor-pointer",
+                    active
+                      ? "border-accent bg-accent-soft ring-1 ring-accent/40"
+                      : "border-warm-border bg-canvas hover:border-accent/50"
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "h-5 w-5",
+                      active ? "text-accent" : "text-ink-secondary"
+                    )}
+                  />
+                  <div className="mt-2 text-xs font-bold text-ink-primary">
+                    {r.title}
+                  </div>
+                  <div className="mt-1 text-[11px] leading-snug text-ink-secondary">
+                    {r.desc}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Continue with Google */}
+        <button
+          type="button"
+          onClick={handleGoogleAuth}
+          className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-warm-border bg-surface py-3 text-sm font-semibold text-ink-primary shadow-xs transition-colors hover:border-accent cursor-pointer"
+        >
+          <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#EA4335"
+              d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
+            />
+            <path
+              fill="#4285F4"
+              d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 12.3s.6 3.3 1.6 5.3l3.7-2.8z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.6C3.5 20.4 7.4 23.5 12 23.5z"
+            />
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-warm-border" />
+          <span className="text-xs font-medium text-ink-secondary">
+            or with email
+          </span>
+          <div className="h-px flex-1 bg-warm-border" />
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
+          {mode === "signup" && (
+            <div>
+              <label className="block text-xs font-semibold text-ink-primary">
+                Full Name {selectedRole === "creator" ? "/ Studio Name" : ""}
+              </label>
+              <input
+                type="text"
+                placeholder="e.g., Priya Sharma"
+                {...register("name")}
+                className="mt-1 w-full rounded-xl border border-warm-border bg-canvas px-3.5 py-2.5 text-sm text-ink-primary focus:border-accent focus:outline-none"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-semibold text-ink-primary">
+              Email Address
+            </label>
+            <div className="relative mt-1">
+              <Mail className="absolute left-3.5 top-3 h-4 w-4 text-ink-secondary" />
+              <input
+                type="email"
+                placeholder="you@example.com"
+                {...register("email")}
+                className="w-full rounded-xl border border-warm-border bg-canvas py-2.5 pl-10 pr-3.5 text-sm text-ink-primary focus:border-accent focus:outline-none"
+              />
+            </div>
+            {errors.email && (
+              <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-ink-primary">
+              Password
+            </label>
+            <div className="relative mt-1">
+              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-ink-secondary" />
+              <input
+                type="password"
+                placeholder="••••••••"
+                {...register("password")}
+                className="w-full rounded-xl border border-warm-border bg-canvas py-2.5 pl-10 pr-3.5 text-sm text-ink-primary focus:border-accent focus:outline-none"
+              />
+            </div>
+            {errors.password && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-semibold text-surface hover:bg-accent-hover transition-colors cursor-pointer"
+          >
+            <span>
+              {mode === "signup"
+                ? selectedRole === "creator"
+                  ? "Enter Creator Studio"
+                  : "Continue (2 Quick Steps)"
+                : "Log In"}
+            </span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </form>
       </div>
     </div>
   );
@@ -330,8 +302,8 @@ export default function AuthPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-12 telemetry text-xs text-ink-secondary">
-          LOADING AUTHENTICATION...
+        <div className="mx-auto max-w-2xl px-4 py-16 text-center text-sm text-ink-secondary">
+          Loading sign in...
         </div>
       }
     >

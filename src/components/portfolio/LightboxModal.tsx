@@ -28,16 +28,13 @@ export function LightboxModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex flex-col bg-canvas/95 backdrop-blur-lg"
+          className="fixed inset-0 z-50 flex flex-col bg-canvas/95 backdrop-blur-md"
         >
-          {/* Top Bar */}
-          <div className="flex items-center justify-between border-b border-hairline px-4 py-3 sm:px-6">
+          <div className="flex items-center justify-between border-b border-warm-border bg-surface px-4 py-3 sm:px-6">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="telemetry text-[11px] uppercase text-accent">
-                LIGHTBOX VIEW
-              </span>
+              <span className="text-xs font-bold text-accent">Full View</span>
               {title && (
-                <span className="truncate text-xs font-medium text-ink-primary">
+                <span className="truncate text-sm font-semibold text-ink-primary">
                   {title}
                 </span>
               )}
@@ -46,7 +43,7 @@ export function LightboxModal({
               <button
                 type="button"
                 onClick={() => setZoomed((z) => !z)}
-                className="inline-flex items-center gap-1.5 border border-hairline bg-surface px-2.5 py-1.5 text-xs text-ink-primary hover:border-accent cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-warm-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink-primary hover:border-accent cursor-pointer"
               >
                 {zoomed ? (
                   <>
@@ -67,30 +64,28 @@ export function LightboxModal({
                   onClose();
                 }}
                 aria-label="Close lightbox"
-                className="border border-hairline bg-surface p-1.5 text-ink-secondary hover:text-ink-primary cursor-pointer"
+                className="rounded-lg border border-warm-border bg-canvas p-1.5 text-ink-secondary hover:text-ink-primary cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          {/* Image Stage */}
           <div
             onClick={() => setZoomed((z) => !z)}
             className="flex flex-1 items-center justify-center overflow-auto p-4 sm:p-8 cursor-zoom-in"
           >
             <img
               src={imageUrl}
-              alt={title || "Portfolio frame"}
-              className={`max-h-[78vh] transition-transform duration-300 object-contain border border-hairline ${
+              alt={title || "Portfolio photo"}
+              className={`max-h-[78vh] rounded-xl border border-warm-border shadow-xl transition-transform duration-300 object-contain ${
                 zoomed ? "scale-150 cursor-zoom-out" : "scale-100"
               }`}
             />
           </div>
 
-          {/* Bottom EXIF */}
           {exif && (
-            <div className="flex justify-center border-t border-hairline py-3 px-4">
+            <div className="flex justify-center border-t border-warm-border bg-surface py-3 px-4">
               <ExifBadge exif={exif} />
             </div>
           )}

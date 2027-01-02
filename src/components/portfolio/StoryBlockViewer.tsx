@@ -38,12 +38,9 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
 
           if (block.type === "caption-exif") {
             return (
-              <div
-                key={block.id}
-                className="border border-hairline bg-surface p-6"
-              >
+              <div key={block.id} className="card-elevated rounded-2xl p-6">
                 {block.title && (
-                  <h3 className="font-display text-lg font-semibold text-ink-primary">
+                  <h3 className="font-display text-lg font-bold text-ink-primary">
                     {block.title}
                   </h3>
                 )}
@@ -77,15 +74,15 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
                             exif: block.exif,
                           })
                         }
-                        className="group relative aspect-[4/5] cursor-zoom-in overflow-hidden border border-hairline bg-surface"
+                        className="group relative aspect-[4/5] cursor-zoom-in overflow-hidden rounded-2xl border border-warm-border bg-stone shadow-sm"
                       >
                         <img
                           src={url}
                           alt={block.title || "Editorial frame"}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
-                        <span className="absolute top-3 right-3 border border-hairline bg-canvas/80 p-1.5 text-ink-primary opacity-0 transition-opacity group-hover:opacity-100">
-                          <Expand className="h-3.5 w-3.5" />
+                        <span className="absolute top-3 right-3 rounded-lg border border-warm-border bg-surface/90 p-1.5 text-ink-primary opacity-0 transition-opacity group-hover:opacity-100">
+                          <Expand className="h-4 w-4" />
                         </span>
                       </div>
                     ))}
@@ -100,7 +97,6 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
             );
           }
 
-          // Default: full-hero
           if (!block.imageUrl) return null;
           return (
             <div key={block.id} className="space-y-3">
@@ -112,7 +108,7 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
                     exif: block.exif,
                   })
                 }
-                className="group relative aspect-[16/10] cursor-zoom-in overflow-hidden border border-hairline bg-surface"
+                className="group relative aspect-[16/10] cursor-zoom-in overflow-hidden rounded-2xl border border-warm-border bg-stone shadow-sm"
               >
                 <img
                   src={block.imageUrl}
@@ -120,18 +116,18 @@ export function StoryBlockViewer({ blocks }: StoryBlockViewerProps) {
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 />
                 {block.exif && (
-                  <div className="absolute bottom-3 left-3 opacity-90 transition-opacity group-hover:opacity-100">
+                  <div className="absolute bottom-3 left-3">
                     <ExifBadge exif={block.exif} />
                   </div>
                 )}
-                <span className="absolute top-3 right-3 border border-hairline bg-canvas/80 p-1.5 text-ink-primary opacity-0 transition-opacity group-hover:opacity-100">
-                  <Expand className="h-3.5 w-3.5" />
+                <span className="absolute top-3 right-3 rounded-lg border border-warm-border bg-surface/90 p-1.5 text-ink-primary opacity-0 transition-opacity group-hover:opacity-100">
+                  <Expand className="h-4 w-4" />
                 </span>
               </div>
               {(block.title || block.caption) && (
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                   {block.title && (
-                    <h3 className="font-display text-base font-semibold text-ink-primary">
+                    <h3 className="font-display text-base font-bold text-ink-primary">
                       {block.title}
                     </h3>
                   )}

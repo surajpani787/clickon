@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  Aperture,
   CreditCard,
   Heart,
   MessageCircle,
@@ -36,125 +35,135 @@ export default function EventDashboardPage() {
     3
   );
 
+  const buildBrief = (creatorName: string) => {
+    const parts = [`Hi ${creatorName}, I found your portfolio on ShutterWork.`];
+    if (user?.eventNeeds?.length) {
+      parts.push(`Event: ${user.eventNeeds.join(", ")}.`);
+    }
+    if (user?.preferredStyles?.length) {
+      parts.push(`Style: ${user.preferredStyles.join(", ")}.`);
+    }
+    if (user?.city) parts.push(`City: ${user.city}.`);
+    if (user?.budgetRange) parts.push(`Budget: ${user.budgetRange}.`);
+    return encodeURIComponent(parts.join(" "));
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-10">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-warm-border pb-6 sm:flex-row sm:items-end">
         <div>
-          <span className="telemetry text-[11px] uppercase text-accent">
-            EVENT CLIENT WORKSPACE
+          <span className="text-xs font-bold uppercase tracking-wider text-accent">
+            Event Client Dashboard
           </span>
           <h1 className="mt-1 font-display text-2xl font-bold text-ink-primary sm:text-3xl">
             Welcome, {user?.name || "Event Planner"}
           </h1>
-          <p className="mt-1 text-xs text-ink-secondary">
-            Compare shortlisted photographers side by side and access your
-            permanently unlocked creator contacts.
+          <p className="mt-1 text-sm text-ink-secondary">
+            Compare shortlisted photographers side by side and chat directly on
+            WhatsApp with pre-filled event briefs.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/events"
-            className="border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink-primary hover:border-accent"
+            className="rounded-xl border border-warm-border bg-surface px-4 py-2 text-xs font-semibold text-ink-primary hover:border-accent"
           >
-            Browse Events Directory
+            Find Photographers
           </Link>
           {!subscriptionPlanId && (
             <button
               type="button"
               onClick={() => openUnlockModal(null)}
-              className="bg-accent px-4 py-2 text-xs font-semibold text-canvas hover:bg-accent-hover cursor-pointer"
+              className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-surface hover:bg-accent-hover cursor-pointer"
             >
-              Get Event Pass
+              Get Event Pass (₹499)
             </button>
           )}
         </div>
       </div>
 
-      {/* KPI Strip */}
+      {/* KPIs */}
       <div className="grid gap-4 sm:grid-cols-3">
         <KpiCard
-          label="UNLOCK CREDITS LEFT"
+          label="Contact Unlocks Left"
           value={
             subscriptionPlanId
               ? creditsRemaining >= 999
-                ? "∞"
+                ? "Unlimited"
                 : creditsRemaining
               : 0
           }
-          delta={subscriptionPlanId ? "ACTIVE PASS" : "NO ACTIVE PASS"}
+          delta={subscriptionPlanId ? "Active Pass" : "No Active Pass"}
           icon={CreditCard}
         />
         <KpiCard
-          label="SHORTLISTED STUDIOS"
+          label="Shortlisted Studios"
           value={shortlistedCreators.length}
           icon={Heart}
         />
         <KpiCard
-          label="UNLOCKED CONTACTS"
+          label="Unlocked Contacts"
           value={unlockedCreators.length}
-          delta="PERMANENT ACCESS"
+          delta="Permanent Access"
           icon={Unlock}
         />
       </div>
 
-      {/* Side-by-Side Compare Matrix */}
+      {/* Compare Matrix */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="telemetry text-[10px] uppercase text-accent">
-              SHORTLIST COMPARISON
-            </span>
-            <h2 className="font-display text-xl font-semibold text-ink-primary">
-              Side-by-Side Compare Matrix
-            </h2>
-          </div>
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-accent">
+            Shortlist Comparison
+          </span>
+          <h2 className="font-display text-xl font-bold text-ink-primary">
+            Side-by-Side Compare Matrix
+          </h2>
         </div>
         <CompareMatrix creators={shortlistedCreators} />
       </section>
 
-      {/* Unlocked Contacts History */}
+      {/* Unlocked Contacts */}
       <section className="space-y-4">
         <div>
-          <span className="telemetry text-[10px] uppercase text-accent">
-            DIRECT ACCESS LEDGER
+          <span className="text-xs font-bold uppercase tracking-wider text-trust">
+            0% Commission · Direct Access
           </span>
-          <h2 className="font-display text-xl font-semibold text-ink-primary">
-            Unlocked Contacts History
+          <h2 className="font-display text-xl font-bold text-ink-primary">
+            Unlocked Contacts
           </h2>
         </div>
 
         {unlockedCreators.length === 0 ? (
-          <div className="border border-hairline bg-surface p-6 text-xs text-ink-secondary">
+          <div className="card-elevated rounded-2xl p-6 text-sm text-ink-secondary">
             You haven&apos;t unlocked any direct contacts yet. Open any
-            creator&apos;s portfolio and click{" "}
-            <span className="text-accent font-medium">
-              Unlock Direct WhatsApp &amp; Contact
+            photographer&apos;s portfolio and click{" "}
+            <span className="font-semibold text-accent">
+              Unlock Direct WhatsApp &amp; Phone
             </span>{" "}
-            to add them here permanently.
+            to start chatting directly.
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {unlockedCreators.map((c) => (
               <div
                 key={c.id}
-                className="flex flex-col justify-between gap-4 border border-hairline bg-surface p-4 sm:flex-row sm:items-center"
+                className="card-elevated flex flex-col justify-between gap-4 rounded-2xl p-4 sm:flex-row sm:items-center"
               >
                 <div className="flex items-center gap-3">
                   <img
                     src={c.avatarUrl}
                     alt={c.name}
-                    className="h-12 w-12 border border-hairline object-cover"
+                    className="h-12 w-12 rounded-xl border border-warm-border object-cover"
                   />
                   <div>
                     <Link
                       href={`/creator/${c.slug}?track=events`}
-                      className="font-display text-sm font-semibold text-ink-primary hover:text-accent"
+                      className="font-display text-sm font-bold text-ink-primary hover:text-accent"
                     >
                       {c.studioName || c.name}
                     </Link>
-                    <div className="telemetry text-[11px] text-ink-secondary">
+                    <div className="text-xs text-ink-secondary">
                       {c.contact.phone} · {c.contact.email}
                     </div>
                   </div>
@@ -164,17 +173,17 @@ export default function EventDashboardPage() {
                     href={`https://wa.me/${c.contact.whatsapp.replace(
                       /[^0-9]/g,
                       ""
-                    )}`}
+                    )}?text=${buildBrief(c.name)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 bg-accent px-3 py-2 text-xs font-semibold text-canvas"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-trust px-3.5 py-2 text-xs font-semibold text-surface"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
-                    <span>WhatsApp</span>
+                    <span>WhatsApp Brief</span>
                   </a>
                   <a
                     href={`tel:${c.contact.phone}`}
-                    className="border border-hairline bg-canvas p-2 text-ink-primary hover:border-accent"
+                    className="rounded-xl border border-warm-border bg-canvas p-2 text-ink-primary hover:border-accent"
                   >
                     <Phone className="h-3.5 w-3.5" />
                   </a>
@@ -185,22 +194,22 @@ export default function EventDashboardPage() {
         )}
       </section>
 
-      {/* Personalized Recommendations */}
+      {/* Personalized Feed */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-accent" />
-          <h2 className="font-display text-xl font-semibold text-ink-primary">
+          <h2 className="font-display text-xl font-bold text-ink-primary">
             Recommended For Your Event
           </h2>
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-3">
           {recommended.map((c) => (
             <Link
               key={c.id}
               href={`/creator/${c.slug}?track=events`}
-              className="group border border-hairline bg-surface p-4 transition-colors hover:border-accent"
+              className="card-elevated group overflow-hidden rounded-2xl p-4 transition-all hover:border-accent"
             >
-              <div className="aspect-[16/10] overflow-hidden border border-hairline">
+              <div className="aspect-[16/10] overflow-hidden rounded-xl border border-warm-border">
                 <img
                   src={c.eventsPortfolio?.coverUrl || c.avatarUrl}
                   alt={c.name}
@@ -208,15 +217,15 @@ export default function EventDashboardPage() {
                 />
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <span className="font-display text-sm font-semibold text-ink-primary">
+                <span className="font-display text-sm font-bold text-ink-primary">
                   {c.studioName || c.name}
                 </span>
-                <span className="telemetry text-[11px] text-accent">
+                <span className="text-xs font-bold text-accent">
                   {formatPrice(c.startingPriceINR, c.startingPriceUSD, currency)}
                 </span>
               </div>
               <p className="mt-1 text-xs text-ink-secondary">
-                {c.baseCity} · {c.eventStyles.join(", ")}
+                {c.baseCity} · {c.turnaroundSpeed}
               </p>
             </Link>
           ))}

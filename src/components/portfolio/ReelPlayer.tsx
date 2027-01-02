@@ -32,40 +32,32 @@ export function ReelPlayer({
   const [activeChapter, setActiveChapter] = useState(0);
 
   return (
-    <div className="border border-hairline bg-surface">
-      <div className="relative aspect-[2.39/1] min-h-[240px] overflow-hidden bg-canvas">
+    <div className="card-elevated overflow-hidden rounded-2xl">
+      <div className="relative aspect-[16/9] min-h-[240px] overflow-hidden bg-stone">
         <img
           src={posterUrl}
-          alt={title || "Cinema Reel"}
+          alt={title || "Video Reel"}
           className={cn(
             "h-full w-full object-cover transition-all duration-700",
-            playing ? "scale-105 brightness-105" : "brightness-90"
+            playing ? "scale-105 brightness-105" : "brightness-95"
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-canvas/85 via-transparent to-canvas/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-primary/60 via-transparent to-ink-primary/20" />
 
-        {/* Top Telemetry */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-          <span className="telemetry inline-flex items-center gap-1.5 border border-hairline bg-canvas/85 px-2.5 py-1 text-[10px] text-ink-primary">
-            <span
-              className={cn(
-                "h-1.5 w-1.5 rounded-full bg-rec",
-                playing && "animate-pulse"
-              )}
-            />
-            {playing ? "PLAYING 24FPS · 2.39:1" : "MASTER REEL · 4K PRORES"}
+          <span className="rounded-full bg-surface/95 px-3 py-1 text-xs font-semibold text-ink-primary shadow-xs">
+            {playing ? "Playing Showreel" : "HD Video Reel"}
           </span>
-          <span className="telemetry border border-hairline bg-canvas/85 px-2.5 py-1 text-[10px] text-accent">
+          <span className="rounded-full bg-surface/95 px-3 py-1 text-xs font-semibold text-accent shadow-xs">
             {chapters[activeChapter]?.time} / {duration}
           </span>
         </div>
 
-        {/* Center Play Trigger */}
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? "Pause reel" : "Play reel"}
-          className="absolute inset-0 m-auto flex h-14 w-14 items-center justify-center rounded-full border border-accent bg-canvas/80 text-accent backdrop-blur-md transition-transform hover:scale-105 cursor-pointer"
+          className="absolute inset-0 m-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface/95 text-accent shadow-xl transition-transform hover:scale-105 cursor-pointer"
         >
           {playing ? (
             <Pause className="h-5 w-5" />
@@ -74,7 +66,6 @@ export function ReelPlayer({
           )}
         </button>
 
-        {/* Bottom Chapter Bar */}
         <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {chapters.map((ch, idx) => (
@@ -86,10 +77,10 @@ export function ReelPlayer({
                   setPlaying(true);
                 }}
                 className={cn(
-                  "telemetry border px-2.5 py-1 text-[10px] cursor-pointer transition-colors",
+                  "rounded-full px-3 py-1 text-xs font-semibold cursor-pointer transition-colors shadow-xs",
                   activeChapter === idx
-                    ? "border-accent bg-accent text-canvas font-semibold"
-                    : "border-hairline bg-canvas/85 text-ink-primary hover:border-accent"
+                    ? "bg-accent text-surface"
+                    : "bg-surface/95 text-ink-primary hover:bg-surface"
                 )}
               >
                 {ch.time} · {ch.label}
@@ -101,21 +92,21 @@ export function ReelPlayer({
             type="button"
             onClick={() => setMuted((m) => !m)}
             aria-label={muted ? "Unmute" : "Mute"}
-            className="border border-hairline bg-canvas/85 p-1.5 text-ink-primary hover:border-accent cursor-pointer"
+            className="rounded-full bg-surface/95 p-2 text-ink-primary shadow-xs cursor-pointer"
           >
             {muted ? (
-              <VolumeX className="h-3.5 w-3.5" />
+              <VolumeX className="h-4 w-4" />
             ) : (
-              <Volume2 className="h-3.5 w-3.5 text-accent" />
+              <Volume2 className="h-4 w-4 text-accent" />
             )}
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center">
         <div>
           {title && (
-            <h3 className="font-display text-base font-semibold text-ink-primary">
+            <h3 className="font-display text-base font-bold text-ink-primary">
               {title}
             </h3>
           )}

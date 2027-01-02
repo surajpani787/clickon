@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
-import { ThemeModeSync } from "@/components/layout/ThemeModeSync";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { MobileBottomBar } from "@/components/layout/MobileBottomBar";
 import { SubscriptionGateModal } from "@/components/viewfinder/SubscriptionGateModal";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
 });
 
 const inter = Inter({
@@ -18,33 +16,23 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
 export const metadata: Metadata = {
-  title: "CLICKON — Direct Marketplace for Photographers & Cinematographers",
+  title: "ShutterWork — Find & Hire Verified Photographers Directly (0% Commission)",
   description:
-    "Browse verified wedding photographers, fashion creatives, and cinematographers worldwide. Unlock direct WhatsApp & phone contacts with 0% booking commission.",
+    "Browse verified wedding, event, fashion, and film portfolios—and unlock direct WhatsApp & phone contacts instantly with zero commission.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      data-mode="events"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-canvas text-ink-primary">
-        <div className="film-grain-overlay" aria-hidden="true" />
-        <ThemeModeSync />
         <Navbar />
         <main className="flex-1 pt-16">{children}</main>
         <Footer />
-        <MobileBottomBar />
         <SubscriptionGateModal />
       </body>
     </html>

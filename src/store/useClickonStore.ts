@@ -6,21 +6,30 @@ import type {
   AppMode,
   BillingCycle,
   CastingBoard,
+  CreatorReview,
   Currency,
+  TurnaroundSpeed,
   UserRole,
 } from "@/types";
 
-interface UserProfile {
+export interface UserProfile {
   name: string;
   email: string;
   role: UserRole;
   city: string;
   onboarded: boolean;
+  eventNeeds?: string[];
   preferredStyles?: string[];
+  budgetRange?: string;
+  industryRoles?: string[];
+  hiringType?: string;
   companyName?: string;
+  creatorSpecialties?: string[];
+  creatorTurnaround?: TurnaroundSpeed;
+  creatorAvailableThisWeek?: boolean;
 }
 
-interface ClickonState {
+interface ShutterWorkState {
   activeMode: AppMode;
   currency: Currency;
   billingCycle: BillingCycle;
@@ -30,6 +39,7 @@ interface ClickonState {
   unlockedCreatorIds: string[];
   shortlistedIds: string[];
   castingBoards: CastingBoard[];
+  customReviews: Record<string, CreatorReview[]>;
   unlockModalOpen: boolean;
   unlockModalCreatorId: string | null;
 
@@ -47,9 +57,10 @@ interface ClickonState {
   createCastingBoard: (name: string, projectType: string) => void;
   addToCastingBoard: (boardId: string, creatorId: string) => void;
   removeFromCastingBoard: (boardId: string, creatorId: string) => void;
+  addCreatorReview: (creatorId: string, review: CreatorReview) => void;
 }
 
-export const useClickonStore = create<ClickonState>()(
+export const useClickonStore = create<ShutterWorkState>()(
   persist(
     (set, get) => ({
       activeMode: "events",
@@ -76,6 +87,7 @@ export const useClickonStore = create<ClickonState>()(
           createdAt: "20 Dec 2026",
         },
       ],
+      customReviews: {},
       unlockModalOpen: false,
       unlockModalCreatorId: null,
 
@@ -154,7 +166,7 @@ export const useClickonStore = create<ClickonState>()(
               name,
               projectType,
               creatorIds: [],
-              createdAt: "27 Dec 2026",
+              createdAt: "02 Jan 2027",
             },
             ...state.castingBoards,
           ],
@@ -180,9 +192,17 @@ export const useClickonStore = create<ClickonState>()(
               : board
           ),
         })),
+
+      addCreatorReview: (creatorId, review) =>
+        set((state) => ({
+          customReviews: {
+            ...state.customReviews,
+            [creatorId]: [review, ...(state.customReviews[creatorId] || [])],
+          },
+        })),
     }),
     {
-      name: "clickon-storage-v1",
+      name: "shutterwork-storage-v1",
       partialize: (state) => ({
         activeMode: state.activeMode,
         currency: state.currency,
@@ -193,6 +213,7 @@ export const useClickonStore = create<ClickonState>()(
         unlockedCreatorIds: state.unlockedCreatorIds,
         shortlistedIds: state.shortlistedIds,
         castingBoards: state.castingBoards,
+        customReviews: state.customReviews,
       }),
     }
   )
